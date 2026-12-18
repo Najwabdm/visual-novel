@@ -305,18 +305,6 @@ screen hub_screen():
                 text "Guarda-roupa" size 20 color "#cbbddb" xalign 0.5
                 text "se vestir e vestir a Lia" size 13 color "#9d8fb8" xalign 0.5
 
-        ## Cozinha
-        button:
-            xpos 620 ypos 120
-            xysize (260, 150)
-            background Solid("#3a3324")
-            action CallInNewContext("crazy_cakes")
-            vbox:
-                align (0.5, 0.5)
-                spacing 6
-                text "Cozinha" size 20 color "#cbbddb" xalign 0.5
-                text "Crazy Cakes" size 15 color "#e0b06a" xalign 0.5
-
         ## Cama
         button:
             xpos 40 ypos 300
@@ -354,17 +342,30 @@ screen hub_screen():
                 text "Computador" size 22 color "#cbbddb" xalign 0.5
                 text "trabalho, loja, roupas, jogos" size 13 color "#9d8fb8" xalign 0.5
 
-        ## Praia (fora do apartamento)
-        button:
+        ## Outros lugares: cozinha e sair de casa
+        hbox:
             xpos 40 ypos 560
-            xysize (200, 120)
-            background Solid("#234a63")
-            action Function(ir_para_praia)
-            vbox:
-                align (0.5, 0.5)
-                spacing 4
-                text "Praia" size 20 color "#bfe6ff" xalign 0.5
-                text "sorvete e garra" size 13 color "#8fb8cc" xalign 0.5
+            spacing 20
+
+            button:
+                xysize (300, 100)
+                background Solid("#3a3324")
+                action Function(ir_para_cozinha)
+                vbox:
+                    align (0.5, 0.5)
+                    spacing 4
+                    text "Ir para a Cozinha" size 20 color "#ffe1b0" xalign 0.5
+                    text "Crazy Cakes" size 13 color "#c9a26a" xalign 0.5
+
+            button:
+                xysize (300, 100)
+                background Solid("#234a63")
+                action Function(sair_de_casa)
+                vbox:
+                    align (0.5, 0.5)
+                    spacing 4
+                    text "Sair de Casa" size 20 color "#bfe6ff" xalign 0.5
+                    text "praia" size 13 color "#8fb8cc" xalign 0.5
 
         ## Moradores (pontos clicáveis)
         for i, name in enumerate(residents):

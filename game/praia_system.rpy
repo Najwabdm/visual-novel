@@ -9,8 +9,46 @@ init python:
 
     def ir_para_praia():
         if advance_time(30, 5, run_event=False):
+            if renpy.get_screen("rua_screen"):
+                renpy.hide_screen("rua_screen")
             renpy.show_screen("praia_screen")
             renpy.restart_interaction()
+
+    def sair_de_casa():
+        renpy.show_screen("rua_screen")
+        renpy.restart_interaction()
+
+
+## ============================================================
+##  Tela de fora de casa: escolher para onde ir
+## ============================================================
+screen rua_screen():
+    modal True
+    fixed:
+        at custom_zoom
+        xysize (1280, 720)
+        style_prefix "custom"
+
+        add Solid("#1a2230")
+        text "Fora de Casa" size 26 color "#cbbddb" xpos 24 ypos 30
+
+        button:
+            xpos 340 ypos 180
+            xysize (280, 160)
+            background Solid("#234a63")
+            action Function(ir_para_praia)
+            vbox:
+                align (0.5, 0.5)
+                spacing 6
+                text "Praia" size 26 color "#bfe6ff" xalign 0.5
+                text "sorvete e garra" size 15 color "#8fb8cc" xalign 0.5
+
+        button:
+            xalign 0.5 yalign 1.0 offset (0, -30)
+            xysize (280, 64)
+            background Solid("#241c33")
+            action Hide("rua_screen")
+            text "Voltar para casa" size 20 color "#e8ddf5" align (0.5, 0.5)
 
 
 ## ============================================================
