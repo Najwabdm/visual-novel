@@ -120,12 +120,8 @@ screen side_menu():
         textbutton "History" action ShowMenu("history")
         textbutton "Main Menu" action MainMenu(confirm=True)
 
-## This code ensures that the quick_menu screen is displayed in-game, whenever
-## the player has not explicitly hidden the interface.
-init python:
-    config.overlay_screens.append("quick_menu")
-
-default quick_menu = True
+## Menu rápido (voltar/pular/auto) desligado: o jogo não usa diálogo.
+default quick_menu = False
 
 style side_vbox:
     xalign 1.0 offset(-80, 160)
