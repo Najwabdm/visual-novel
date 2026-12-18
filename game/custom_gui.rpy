@@ -32,3 +32,9 @@ style custom_frame is default
 
 style custom_input is input:
     font "DejaVuSans.ttf"
+
+## O jogo não usa diálogo, então tira os 3 botões flutuantes
+## (voltar, pular e auto) e o menu lateral que vinham com o pacote.
+init python:
+    if "quick_menu" in config.overlay_screens:
+        config.overlay_screens.remove("quick_menu")
