@@ -69,47 +69,51 @@ default player_setup_done = False
 ## ============================================================
 screen customize_screen(first_time=True):
     modal True
-    add Solid("#14101d")
+    fixed:
+        at custom_zoom
+        xysize (1280, 720)
+        style_prefix "custom"
+        add Solid("#14101d")
 
-    frame:
-        align (0.5, 0.5)
-        xysize (660, 540)
-        background Solid("#20192b")
-        padding (30, 24)
+        frame:
+            align (0.5, 0.5)
+            xysize (660, 540)
+            background Solid("#20192b")
+            padding (30, 24)
 
-        vbox:
-            spacing 16
+            vbox:
+                spacing 16
 
-            text "Quem é você?" size 26 color "#e8ddf5" xalign 0.5
-            text "Escolha seu nome e seus pronomes. Dá para mudar depois no guarda-roupa." size 14 color "#9d8fb8" xalign 0.5
+                text "Quem é você?" size 26 color "#e8ddf5" xalign 0.5
+                text "Escolha seu nome e seus pronomes. Dá para mudar depois no guarda-roupa." size 14 color "#9d8fb8" xalign 0.5
 
-            hbox:
-                spacing 12
-                text "Nome" size 18 color "#cbbddb" yalign 0.5
+                hbox:
+                    spacing 12
+                    text "Nome" size 18 color "#cbbddb" yalign 0.5
+                    frame:
+                        background Solid("#14101d")
+                        padding (10, 8)
+                        xsize 320
+                        input:
+                            value VariableInputValue("player_name")
+                            length 16
+                            color "#e8ddf5"
+
+                text "Pronomes" size 18 color "#cbbddb"
+
+                hbox:
+                    spacing 10
+                    xalign 0.5
+                    for key in PRONOUN_KEYS:
+                        textbutton key action SetVariable("player_pronouns", key) selected (player_pronouns == key)
+
                 frame:
                     background Solid("#14101d")
-                    padding (10, 8)
-                    xsize 320
-                    input:
-                        value VariableInputValue("player_name")
-                        length 16
-                        color "#e8ddf5"
+                    padding (14, 12)
+                    xfill True
+                    text pron_preview() size 15 color "#c8d6e8"
 
-            text "Pronomes" size 18 color "#cbbddb"
-
-            hbox:
-                spacing 10
-                xalign 0.5
-                for key in PRONOUN_KEYS:
-                    textbutton key action SetVariable("player_pronouns", key) selected (player_pronouns == key)
-
-            frame:
-                background Solid("#14101d")
-                padding (14, 12)
-                xfill True
-                text pron_preview() size 15 color "#c8d6e8"
-
-            if first_time:
-                textbutton "Começar" action [Function(apply_customize), Return()] xalign 0.5
-            else:
-                textbutton "Salvar" action [Function(apply_customize), Hide("customize_screen")] xalign 0.5
+                if first_time:
+                    textbutton "Começar" action [Function(apply_customize), Return()] xalign 0.5
+                else:
+                    textbutton "Salvar" action [Function(apply_customize), Hide("customize_screen")] xalign 0.5

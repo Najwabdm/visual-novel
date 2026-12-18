@@ -206,6 +206,7 @@ default slot_editing = 0
 
 ## Frente da carta (placeholder colorido pela raridade).
 screen card_face(card_id, w=160, h=230, count=0):
+    style_prefix "custom"
     $ c = CARD_DB[card_id]
     $ col = RARITY_INFO[c["rarity"]]["color"]
     frame:
@@ -225,6 +226,7 @@ screen card_face(card_id, w=160, h=230, count=0):
 
 ## Verso da carta (pacote fechado).
 screen card_back(w=160, h=230):
+    style_prefix "custom"
     frame:
         xysize (w, h)
         background Solid("#4b3a6b")
@@ -235,6 +237,7 @@ screen card_back(w=160, h=230):
 
 ## Carta ainda não descoberta (silhueta escura).
 screen card_silhouette(w=160, h=230):
+    style_prefix "custom"
     frame:
         xysize (w, h)
         background Solid("#2a2435")
@@ -250,59 +253,63 @@ screen card_silhouette(w=160, h=230):
 ## ============================================================
 screen card_table_screen():
     modal True
-    add Solid("#120f1a")
+    fixed:
+        at custom_zoom
+        xysize (1280, 720)
+        style_prefix "custom"
+        add Solid("#120f1a")
 
-    ## HUD
-    frame:
-        align (1.0, 0.0)
-        offset (-20, 16)
-        background Solid("#241c33")
-        padding (14, 8)
-        text "R$ [money]" size 20 color "#ffd166"
+        ## HUD
+        frame:
+            align (1.0, 0.0)
+            offset (-20, 16)
+            background Solid("#241c33")
+            padding (14, 8)
+            text "R$ [money]" size 20 color "#ffd166"
 
-    text "Mesa de Cartas" size 30 color "#cbbddb" align (0.0, 0.0) offset (24, 18)
+        text "Mesa de Cartas" size 30 color "#cbbddb" align (0.0, 0.0) offset (24, 18)
 
-    ## Navegação
-    vbox:
-        align (1.0, 0.0)
-        offset (-20, 70)
-        spacing 10
-        textbutton "Fichário" action Show("binder_screen")
-        textbutton "Voltar ao Quarto" action Hide("card_table_screen")
+        ## Navegação
+        vbox:
+            align (1.0, 0.0)
+            offset (-20, 70)
+            spacing 10
+            textbutton "Fichário" action Show("binder_screen")
+            textbutton "Voltar ao Quarto" action Hide("card_table_screen")
 
-    ## 6 slots de exposição
-    vbox:
-        align (0.5, 0.42)
-        spacing 14
-        text "Mesa de Exposição (6 slots)" size 18 color "#9d8fb8" xalign 0.5
-        hbox:
+        ## 6 slots de exposição
+        vbox:
+            align (0.5, 0.42)
             spacing 14
-            for i in range(6):
-                button:
-                    action [SetVariable("slot_editing", i), Show("slot_picker_screen")]
-                    if table_slots[i]:
-                        use card_face(table_slots[i], 120, 170)
-                    else:
-                        frame:
-                            xysize (120, 170)
-                            background Solid("#1d1727")
-                            text "+" size 36 color "#3d3550" align (0.5, 0.5)
+            text "Mesa de Exposição (6 slots)" size 18 color "#9d8fb8" xalign 0.5
+            hbox:
+                spacing 14
+                for i in range(6):
+                    button:
+                        action [SetVariable("slot_editing", i), Show("slot_picker_screen")]
+                        if table_slots[i]:
+                            use card_face(table_slots[i], 120, 170)
+                        else:
+                            frame:
+                                xysize (120, 170)
+                                background Solid("#1d1727")
+                                text "+" size 36 color "#3d3550" align (0.5, 0.5)
 
-    ## Bancada de pacotes
-    frame:
-        align (0.5, 1.0)
-        offset (0, -20)
-        background Solid("#241c33")
-        padding (20, 14)
-        hbox:
-            spacing 20
-            vbox:
-                spacing 4
-                text "Bancada de Pacotes" size 18 color "#cbbddb"
-                text "Pacote de [PACK_SIZE] cartas - R$ [PACK_PRICE]" size 14 color "#9d8fb8"
-            textbutton "Comprar Pacote" action Function(buy_pack_and_show)
-            if unopened_packs > 0:
-                textbutton ("Abrir pacote guardado (" + str(unopened_packs) + ")") action Function(open_pending_pack)
+        ## Bancada de pacotes
+        frame:
+            align (0.5, 1.0)
+            offset (0, -20)
+            background Solid("#241c33")
+            padding (20, 14)
+            hbox:
+                spacing 20
+                vbox:
+                    spacing 4
+                    text "Bancada de Pacotes" size 18 color "#cbbddb"
+                    text "Pacote de [PACK_SIZE] cartas - R$ [PACK_PRICE]" size 14 color "#9d8fb8"
+                textbutton "Comprar Pacote" action Function(buy_pack_and_show)
+                if unopened_packs > 0:
+                    textbutton ("Abrir pacote guardado (" + str(unopened_packs) + ")") action Function(open_pending_pack)
 
 
 ## ============================================================
@@ -310,25 +317,29 @@ screen card_table_screen():
 ## ============================================================
 screen pack_reveal_screen():
     modal True
-    add Solid("#0d0a14")
+    fixed:
+        at custom_zoom
+        xysize (1280, 720)
+        style_prefix "custom"
+        add Solid("#0d0a14")
 
-    text "Pacote aberto!" size 30 color "#cbbddb" align (0.5, 0.08)
+        text "Pacote aberto!" size 30 color "#cbbddb" align (0.5, 0.08)
 
-    hbox:
-        align (0.5, 0.5)
-        spacing 40
-        for i, cid in enumerate(current_pack):
-            if i < len(current_pack_flipped) and current_pack_flipped[i]:
-                use card_face(cid, 200, 290)
-            else:
-                button:
-                    action Function(flip_pack_card, i)
-                    use card_back(200, 290)
+        hbox:
+            align (0.5, 0.5)
+            spacing 40
+            for i, cid in enumerate(current_pack):
+                if i < len(current_pack_flipped) and current_pack_flipped[i]:
+                    use card_face(cid, 200, 290)
+                else:
+                    button:
+                        action Function(flip_pack_card, i)
+                        use card_back(200, 290)
 
-    if all(current_pack_flipped):
-        textbutton "Continuar" action Hide("pack_reveal_screen") align (0.5, 0.9)
-    else:
-        text "Clique nas cartas para virá-las" size 16 color "#9d8fb8" align (0.5, 0.9)
+        if all(current_pack_flipped):
+            textbutton "Continuar" action Hide("pack_reveal_screen") align (0.5, 0.9)
+        else:
+            text "Clique nas cartas para virá-las" size 16 color "#9d8fb8" align (0.5, 0.9)
 
 
 ## ============================================================
@@ -336,45 +347,49 @@ screen pack_reveal_screen():
 ## ============================================================
 screen binder_screen():
     modal True
-    add Solid("#120f1a")
+    fixed:
+        at custom_zoom
+        xysize (1280, 720)
+        style_prefix "custom"
+        add Solid("#120f1a")
 
-    $ total_pages = binder_pages()
-    $ first = binder_page * BINDER_PER_PAGE
-    $ page_ids = CARD_IDS[first:first + BINDER_PER_PAGE]
+        $ total_pages = binder_pages()
+        $ first = binder_page * BINDER_PER_PAGE
+        $ page_ids = CARD_IDS[first:first + BINDER_PER_PAGE]
 
-    text "Fichário" size 30 color "#cbbddb" align (0.0, 0.0) offset (24, 18)
-    text ("Página " + str(binder_page + 1) + " / " + str(total_pages)) size 16 color "#9d8fb8" align (0.5, 0.0) offset (0, 30)
+        text "Fichário" size 30 color "#cbbddb" align (0.0, 0.0) offset (24, 18)
+        text ("Página " + str(binder_page + 1) + " / " + str(total_pages)) size 16 color "#9d8fb8" align (0.5, 0.0) offset (0, 30)
 
-    grid 3 2:
-        align (0.5, 0.5)
-        spacing 18
-        for i in range(BINDER_PER_PAGE):
-            vbox:
-                spacing 4
-                if i < len(page_ids):
-                    $ cid = page_ids[i]
-                    if cid in card_discovered:
-                        use card_face(cid, 150, 210, card_inventory.get(cid, 0))
-                        if card_inventory.get(cid, 0) > 1:
-                            $ preco = CARD_DB[cid]["sell"]
-                            textbutton ("Vender (R$ " + str(preco) + ")") action Function(sell_card, cid) text_size 14 xalign 0.5
+        grid 3 2:
+            align (0.5, 0.5)
+            spacing 18
+            for i in range(BINDER_PER_PAGE):
+                vbox:
+                    spacing 4
+                    if i < len(page_ids):
+                        $ cid = page_ids[i]
+                        if cid in card_discovered:
+                            use card_face(cid, 150, 210, card_inventory.get(cid, 0))
+                            if card_inventory.get(cid, 0) > 1:
+                                $ preco = CARD_DB[cid]["sell"]
+                                textbutton ("Vender (R$ " + str(preco) + ")") action Function(sell_card, cid) text_size 14 xalign 0.5
+                            else:
+                                text "única" size 12 color "#5a4f75" xalign 0.5
                         else:
-                            text "única" size 12 color "#5a4f75" xalign 0.5
+                            use card_silhouette(150, 210)
+                            text "???" size 12 color "#5a4f75" xalign 0.5
                     else:
-                        use card_silhouette(150, 210)
-                        text "???" size 12 color "#5a4f75" xalign 0.5
-                else:
-                    frame:
-                        xysize (150, 210)
-                        background Solid("#171221")
+                        frame:
+                            xysize (150, 210)
+                            background Solid("#171221")
 
-    hbox:
-        align (0.5, 1.0)
-        offset (0, -20)
-        spacing 30
-        textbutton "< Anterior" action SetVariable("binder_page", max(0, binder_page - 1))
-        textbutton "Fechar" action Hide("binder_screen")
-        textbutton "Próxima >" action SetVariable("binder_page", min(total_pages - 1, binder_page + 1))
+        hbox:
+            align (0.5, 1.0)
+            offset (0, -20)
+            spacing 30
+            textbutton "< Anterior" action SetVariable("binder_page", max(0, binder_page - 1))
+            textbutton "Fechar" action Hide("binder_screen")
+            textbutton "Próxima >" action SetVariable("binder_page", min(total_pages - 1, binder_page + 1))
 
 
 ## ============================================================
@@ -382,31 +397,35 @@ screen binder_screen():
 ## ============================================================
 screen slot_picker_screen():
     modal True
-    add Solid("#0d0a14")
+    fixed:
+        at custom_zoom
+        xysize (1280, 720)
+        style_prefix "custom"
+        add Solid("#0d0a14")
 
-    text ("Escolher carta para o slot " + str(slot_editing + 1)) size 26 color "#cbbddb" align (0.5, 0.05)
+        text ("Escolher carta para o slot " + str(slot_editing + 1)) size 26 color "#cbbddb" align (0.5, 0.05)
 
-    if not any(card_count(cid) > 0 for cid in CARD_IDS):
-        text "Você ainda não tem cartas. Compre um pacote na mesa!" size 18 color "#9d8fb8" align (0.5, 0.45)
-    else:
-        vpgrid:
-            cols 5
-            spacing 14
-            align (0.5, 0.52)
-            xsize 1000
-            ysize 480
-            scrollbars "vertical"
-            mousewheel True
-            for cid in CARD_IDS:
-                if card_count(cid) > 0:
-                    button:
-                        action [Function(set_table_slot, slot_editing, cid), Hide("slot_picker_screen")]
-                        use card_face(cid, 150, 210, card_count(cid))
+        if not any(card_count(cid) > 0 for cid in CARD_IDS):
+            text "Você ainda não tem cartas. Compre um pacote na mesa!" size 18 color "#9d8fb8" align (0.5, 0.45)
+        else:
+            vpgrid:
+                cols 5
+                spacing 14
+                align (0.5, 0.52)
+                xsize 1000
+                ysize 480
+                scrollbars "vertical"
+                mousewheel True
+                for cid in CARD_IDS:
+                    if card_count(cid) > 0:
+                        button:
+                            action [Function(set_table_slot, slot_editing, cid), Hide("slot_picker_screen")]
+                            use card_face(cid, 150, 210, card_count(cid))
 
-    hbox:
-        align (0.5, 1.0)
-        offset (0, -20)
-        spacing 30
-        if table_slots[slot_editing]:
-            textbutton "Remover carta do slot" action [Function(clear_table_slot, slot_editing), Hide("slot_picker_screen")]
-        textbutton "Cancelar" action Hide("slot_picker_screen")
+        hbox:
+            align (0.5, 1.0)
+            offset (0, -20)
+            spacing 30
+            if table_slots[slot_editing]:
+                textbutton "Remover carta do slot" action [Function(clear_table_slot, slot_editing), Hide("slot_picker_screen")]
+            textbutton "Cancelar" action Hide("slot_picker_screen")

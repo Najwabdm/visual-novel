@@ -16,6 +16,9 @@
 
 define config.name = _("Dystopian Room")
 
+## Cursor personalizado do pacote de interface.
+define config.mouse = {"default": [("gui/cursor.png", 1, 1)]}
+
 
 ## Determines if the title given above is shown on the main menu
 ## screen. Set this to False to hide the title.
@@ -32,6 +35,7 @@ define config.version = "1.0"
 ## the triple-quotes, and leave a blank line between paragraphs.
 
 define gui.about = _p("""
+Interface: EasyRenPyGui, por Feniks (https://github.com/shawna-p).
 """)
 
 

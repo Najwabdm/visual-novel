@@ -12,7 +12,7 @@
 ##
 ##  Como chamar:
 ##    - da história:   call love_laser
-##    - de uma tela:   action Call("love_laser")
+##    - de uma tela:   action CallInNewContext("love_laser")
 ## ============================================================
 
 
@@ -276,150 +276,154 @@ default ll_next_spawn = 0.0
 ## ============================================================
 screen love_laser_screen():
     modal True
+    fixed:
+        at custom_zoom
+        xysize (1280, 720)
+        style_prefix "custom"
 
-    add Solid("#1a1626")
-    ## Chão do corredor
-    add Solid("#241f33") xysize (1280, 230) yalign 1.0
-    ## Linhas do corredor
-    add Solid("#2e2840") xysize (1280, 6) ypos 505
+        add Solid("#1a1626")
+        ## Chão do corredor
+        add Solid("#241f33") xysize (1280, 230) yalign 1.0
+        ## Linhas do corredor
+        add Solid("#2e2840") xysize (1280, 6) ypos 505
 
-    $ now = time.time()
-    $ super_on = now < ll_super_until
-    $ tb = ll_boy_by_id(ll_target) if ll_target is not None else None
-    $ laser_on = ll_running and ll_firing and tb is not None and ll_energy > 0.0
+        $ now = time.time()
+        $ super_on = now < ll_super_until
+        $ tb = ll_boy_by_id(ll_target) if ll_target is not None else None
+        $ laser_on = ll_running and ll_firing and tb is not None and ll_energy > 0.0
 
-    key "mousedown_1" action Function(ll_mouse_down)
-    key "mouseup_1" action Function(ll_mouse_up)
-    key "K_SPACE" action Function(ll_activate_super)
+        key "mousedown_1" action Function(ll_mouse_down)
+        key "mouseup_1" action Function(ll_mouse_up)
+        key "K_SPACE" action Function(ll_activate_super)
 
-    ## HUD
-    frame:
-        xfill True
-        yalign 0.0
-        background Solid("#120f1a")
-        padding (16, 10)
-        hbox:
-            spacing 26
-            text "Love Laser" size 22 color "#ff7ab8" yalign 0.5
-            text "Sinal em: [ll_time_left]s" size 20 color "#e8ddf5" yalign 0.5
-            text "Pontos: [ll_score]" size 20 color "#ffd166" yalign 0.5
-            text "Conquistados: [ll_conquered]" size 16 color "#cbbddb" yalign 0.5
+        ## HUD
+        frame:
+            xfill True
+            yalign 0.0
+            background Solid("#120f1a")
+            padding (16, 10)
             hbox:
-                spacing 6
-                yalign 0.5
-                text "Energia" size 14 color "#9d8fb8" yalign 0.5
-                bar value StaticValue(ll_energy, 100.0) xsize 140 ysize 14 yalign 0.5 left_bar Solid("#ff4fa3") right_bar Solid("#2a2435")
-            if super_on:
-                text "SUPER LASER!" size 18 color "#ffe14a" yalign 0.5
-            elif ll_super_ready:
-                textbutton "Ativar Super Laser (Espaço)" action Function(ll_activate_super)
-            textbutton "Desistir" action Return() xalign 1.0
-
-    ## Texto do cenário
-    text "corredor da escola" size 16 color "#4d4266" xpos 30 ypos 70
-
-    ## Meninos
-    for b in ll_boys:
-        if b["conquered"] is None:
-            $ bx = int(b["x"])
-            $ by = int(b["lane"])
-
-            frame:
-                xpos bx
-                ypos by
-                xysize (50, 66)
-                background Solid("#ffd166" if b["special"] else "#6fa8dc")
-
-                text ("★" if b["special"] else "M") size 20 color "#1a1420" align (0.5, 0.5)
-
-            ## Barra do jogador (rosa)
-            if b["progress"] > 0.0:
-                frame:
-                    xpos bx
-                    ypos by - 22
-                    xysize (54, 8)
-                    background Solid("#2a2435")
-                    add Solid("#ff4fa3") xysize (max(1, int(54 * b["progress"] / 100.0)), 8)
-
-            ## Barra da rival (amarela)
-            if b["rprogress"] > 0.0:
-                frame:
-                    xpos bx
-                    ypos by - 12
-                    xysize (54, 8)
-                    background Solid("#2a2435")
-                    add Solid("#e8c84a") xysize (max(1, int(54 * b["rprogress"] / 100.0)), 8)
-
-            ## Aviso de disputa
-            if b["progress"] > 0.0 and b["rprogress"] > 0.0:
-                text "DISPUTA!" size 12 color "#ffe14a" xpos bx - 6 ypos by - 42
-
-    ## Laser rosa (bolinhas entre os olhos da garota e o alvo)
-    if laser_on and tb is not None:
-        $ lx0 = ll_player_x + 25.0
-        $ ly0 = LL_PLAYER_Y + 16.0
-        $ lx1 = tb["x"] + 25.0
-        $ ly1 = tb["lane"] + 30.0
-        for k in range(14):
-            $ t = k / 13.0
-            $ px = int(lx0 + (lx1 - lx0) * t)
-            $ py = int(ly0 + (ly1 - ly0) * t)
-            add Solid("#ffe14a" if super_on else "#ff4fa3") xpos px - 4 ypos py - 4 xysize (9 if super_on else 7, 9 if super_on else 7)
-
-    ## Rivais
-    for rv in ll_rivals:
-        $ rx = int(rv["x"])
-        for fi, f in enumerate(rv["followers"]):
-            frame:
-                xpos max(10, rx - (fi + 1) * 50)
-                ypos rv["y"] + 16
-                xysize (40, 50)
-                background Solid("#ffd166" if f else "#6fa8dc")
-                text "♥" size 16 color "#b0447a" align (0.5, 0.5)
-        frame:
-            xpos rx
-            ypos rv["y"]
-            xysize (48, 64)
-            background Solid("#b0447a")
-            text "rival" size 12 color "#ffffff" align (0.5, 0.5)
-
-    ## Filas de seguidores do jogador
-    for fi, f in enumerate(ll_followers):
-        frame:
-            xpos max(10, int(ll_player_x) - (fi + 1) * 56)
-            ypos LL_PLAYER_Y + 14
-            xysize (44, 56)
-            background Solid("#ffd166" if f["special"] else "#6fa8dc")
-            text "♥" size 18 color "#c2185b" align (0.5, 0.5)
-
-    ## Garota (jogadora)
-    frame:
-        xpos int(ll_player_x)
-        ypos LL_PLAYER_Y
-        xysize (50, 70)
-        background Solid("#e8558f")
-        text "você" size 12 color "#ffffff" align (0.5, 0.5)
-
-    ## Resultado final
-    if ll_finished:
-        frame:
-            align (0.5, 0.5)
-            xsize 540
-            background Solid("#241c33")
-            padding (28, 24)
-            vbox:
-                spacing 16
-                text "O sinal tocou!" size 28 color "#ff7ab8" xalign 0.5
-                text "Pontuação final: [ll_score]" size 22 color "#ffd166" xalign 0.5
-                text "Meninos conquistados: [ll_conquered]" size 18 color "#e8ddf5" xalign 0.5
-                text "Especiais (★): [ll_special]" size 18 color "#e8ddf5" xalign 0.5
+                spacing 26
+                text "Love Laser" size 22 color "#ff7ab8" yalign 0.5
+                text "Sinal em: [ll_time_left]s" size 20 color "#e8ddf5" yalign 0.5
+                text "Pontos: [ll_score]" size 20 color "#ffd166" yalign 0.5
+                text "Conquistados: [ll_conquered]" size 16 color "#cbbddb" yalign 0.5
                 hbox:
-                    xalign 0.5
-                    spacing 20
-                    textbutton "Jogar de novo" action Function(ll_start)
-                    textbutton "Voltar" action Return()
+                    spacing 6
+                    yalign 0.5
+                    text "Energia" size 14 color "#9d8fb8" yalign 0.5
+                    bar value StaticValue(ll_energy, 100.0) xsize 140 ysize 14 yalign 0.5 left_bar Solid("#ff4fa3") right_bar Solid("#2a2435")
+                if super_on:
+                    text "SUPER LASER!" size 18 color "#ffe14a" yalign 0.5
+                elif ll_super_ready:
+                    textbutton "Ativar Super Laser (Espaço)" action Function(ll_activate_super)
+                textbutton "Desistir" action Return() xalign 1.0
 
-    timer 0.05 repeat True action Function(ll_tick)
+        ## Texto do cenário
+        text "corredor da escola" size 16 color "#4d4266" xpos 30 ypos 70
+
+        ## Meninos
+        for b in ll_boys:
+            if b["conquered"] is None:
+                $ bx = int(b["x"])
+                $ by = int(b["lane"])
+
+                frame:
+                    xpos bx
+                    ypos by
+                    xysize (50, 66)
+                    background Solid("#ffd166" if b["special"] else "#6fa8dc")
+
+                    text ("★" if b["special"] else "M") size 20 color "#1a1420" align (0.5, 0.5)
+
+                ## Barra do jogador (rosa)
+                if b["progress"] > 0.0:
+                    frame:
+                        xpos bx
+                        ypos by - 22
+                        xysize (54, 8)
+                        background Solid("#2a2435")
+                        add Solid("#ff4fa3") xysize (max(1, int(54 * b["progress"] / 100.0)), 8)
+
+                ## Barra da rival (amarela)
+                if b["rprogress"] > 0.0:
+                    frame:
+                        xpos bx
+                        ypos by - 12
+                        xysize (54, 8)
+                        background Solid("#2a2435")
+                        add Solid("#e8c84a") xysize (max(1, int(54 * b["rprogress"] / 100.0)), 8)
+
+                ## Aviso de disputa
+                if b["progress"] > 0.0 and b["rprogress"] > 0.0:
+                    text "DISPUTA!" size 12 color "#ffe14a" xpos bx - 6 ypos by - 42
+
+        ## Laser rosa (bolinhas entre os olhos da garota e o alvo)
+        if laser_on and tb is not None:
+            $ lx0 = ll_player_x + 25.0
+            $ ly0 = LL_PLAYER_Y + 16.0
+            $ lx1 = tb["x"] + 25.0
+            $ ly1 = tb["lane"] + 30.0
+            for k in range(14):
+                $ t = k / 13.0
+                $ px = int(lx0 + (lx1 - lx0) * t)
+                $ py = int(ly0 + (ly1 - ly0) * t)
+                add Solid("#ffe14a" if super_on else "#ff4fa3") xpos px - 4 ypos py - 4 xysize (9 if super_on else 7, 9 if super_on else 7)
+
+        ## Rivais
+        for rv in ll_rivals:
+            $ rx = int(rv["x"])
+            for fi, f in enumerate(rv["followers"]):
+                frame:
+                    xpos max(10, rx - (fi + 1) * 50)
+                    ypos rv["y"] + 16
+                    xysize (40, 50)
+                    background Solid("#ffd166" if f else "#6fa8dc")
+                    text "♥" size 16 color "#b0447a" align (0.5, 0.5)
+            frame:
+                xpos rx
+                ypos rv["y"]
+                xysize (48, 64)
+                background Solid("#b0447a")
+                text "rival" size 12 color "#ffffff" align (0.5, 0.5)
+
+        ## Filas de seguidores do jogador
+        for fi, f in enumerate(ll_followers):
+            frame:
+                xpos max(10, int(ll_player_x) - (fi + 1) * 56)
+                ypos LL_PLAYER_Y + 14
+                xysize (44, 56)
+                background Solid("#ffd166" if f["special"] else "#6fa8dc")
+                text "♥" size 18 color "#c2185b" align (0.5, 0.5)
+
+        ## Garota (jogadora)
+        frame:
+            xpos int(ll_player_x)
+            ypos LL_PLAYER_Y
+            xysize (50, 70)
+            background Solid("#e8558f")
+            text "você" size 12 color "#ffffff" align (0.5, 0.5)
+
+        ## Resultado final
+        if ll_finished:
+            frame:
+                align (0.5, 0.5)
+                xsize 540
+                background Solid("#241c33")
+                padding (28, 24)
+                vbox:
+                    spacing 16
+                    text "O sinal tocou!" size 28 color "#ff7ab8" xalign 0.5
+                    text "Pontuação final: [ll_score]" size 22 color "#ffd166" xalign 0.5
+                    text "Meninos conquistados: [ll_conquered]" size 18 color "#e8ddf5" xalign 0.5
+                    text "Especiais (★): [ll_special]" size 18 color "#e8ddf5" xalign 0.5
+                    hbox:
+                        xalign 0.5
+                        spacing 20
+                        textbutton "Jogar de novo" action Function(ll_start)
+                        textbutton "Voltar" action Return()
+
+        timer 0.05 repeat True action Function(ll_tick)
 
 
 label love_laser:

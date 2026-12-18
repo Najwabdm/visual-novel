@@ -11,3 +11,9 @@ game/audio/
 # Rascunho antigo e anotações pessoais
 /mdrg_project/
 /ideias
+
+# Pacotes/templates originais (os recursos usados já estão copiados em game/)
+/black_pink_gui/
+/IceCream_Template/
+/ClawMachine_Template/
+/immersive_particle_vfx/
