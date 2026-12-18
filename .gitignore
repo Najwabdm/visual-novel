@@ -1,0 +1,13 @@
+# Arquivos gerados pelo Ren'Py
+*.rpyc
+*.rpymc
+game/cache/
+game/saves/
+log.txt
+errors.txt
+traceback.txt
+game/audio/
+
+# Rascunho antigo e anotações pessoais
+/mdrg_project/
+/ideias
