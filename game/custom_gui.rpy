@@ -22,6 +22,7 @@ style custom_button is default
 
 style custom_button_text is button_text:
     font "DejaVuSans.ttf"
+    size 20
     idle_color "#e8ddf5"
     hover_color "#ffffff"
     selected_color "#ffd166"

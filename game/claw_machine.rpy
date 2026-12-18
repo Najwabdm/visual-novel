@@ -139,13 +139,17 @@ screen claw_machine_screen():
 
         ## Botão de pegar
         if claw_active and not claw_dropping and not claw_finished:
-            imagebutton:
-                idle "grab_idle"
-                hover "grab_hover"
-                xalign 0.5 yalign 0.95
-                action SetVariable("claw_dropping", True)
+            frame:
+                xalign 0.5 yalign 0.8
+                background "#fff0f6ee"
+                padding (38, 12)
+                textbutton "PEGAR" action SetVariable("claw_dropping", True) text_size 40 text_idle_color "#c2185b" text_hover_color "#ff4081"
 
-        textbutton "Sair" action Return() xalign 0.98 yalign 0.03 text_size 26
+        frame:
+            xalign 0.985 yalign 0.03
+            background "#120f1acc"
+            padding (16, 6)
+            textbutton "Sair" action Return() text_size 22 text_idle_color "#e8ddf5" text_hover_color "#ffffff"
 
         ## Resultado
         if claw_finished:

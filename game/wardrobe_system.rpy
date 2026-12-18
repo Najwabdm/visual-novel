@@ -253,21 +253,29 @@ screen wardrobe_screen():
         frame:
             xfill True
             yalign 0.0
+            ysize 56
             background Solid("#120f1a")
             padding (16, 10)
 
-            textbutton "Fechar" action Hide("wardrobe_screen") align (1.0, 0.5)
+            fixed:
+                hbox:
+                    xalign 0.0
+                    yalign 0.5
+                    spacing 16
+                    text "Guarda-roupa" size 24 color "#cbbddb" yalign 0.5
+                    textbutton "Você" action SetVariable("wardrobe_target", "Você") text_size 18 yalign 0.5
+                    textbutton "Lia" action SetVariable("wardrobe_target", "Lia") text_size 18 yalign 0.5
+                    textbutton "Nome/pronomes" action Show("customize_screen", None, False) text_size 18 yalign 0.5
+                    text (("Desafio: " + wardrobe_char_name(target) + " de " + theme)) size 15 color STYLE_COLORS[theme] yalign 0.5
+                    if wardrobe_done_day == day:
+                        text "concluído" size 14 color "#5fd38d" yalign 0.5
 
-            hbox:
-                spacing 18
-                yalign 0.5
-                text "Guarda-roupa" size 24 color "#cbbddb" yalign 0.5
-                textbutton "Você" action SetVariable("wardrobe_target", "Você")
-                textbutton "Lia" action SetVariable("wardrobe_target", "Lia")
-                textbutton "Nome/pronomes" action Show("customize_screen", None, False)
-                text (("Desafio de hoje: " + wardrobe_char_name(target) + " de " + theme)) size 16 color STYLE_COLORS[theme] yalign 0.5
-                if wardrobe_done_day == day:
-                    text "concluído" size 14 color "#5fd38d" yalign 0.5
+                frame:
+                    xalign 1.0
+                    yalign 0.5
+                    background Solid("#3a2333")
+                    padding (16, 4)
+                    textbutton "Fechar" action Hide("wardrobe_screen") text_size 18
 
         ## Prévia do personagem (placeholders)
         frame:

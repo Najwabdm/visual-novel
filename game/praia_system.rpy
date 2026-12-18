@@ -14,51 +14,60 @@ init python:
 
 
 ## ============================================================
-##  Tela da praia (1280x720, ampliada para 1920x1080)
+##  Tela da praia (1920x1080, fundo próprio)
 ## ============================================================
 screen praia_screen():
     modal True
     fixed:
-        at custom_zoom
-        xysize (1280, 720)
         style_prefix "custom"
 
-        ## Fundo provisório: céu, mar e areia
-        add Solid("#8ec9e8")
-        add Solid("#bfe6ff") xysize (140, 70) xpos 120 ypos 70
-        add Solid("#3d7ea6") xysize (1280, 160) ypos 300
-        add Solid("#e6cfa0") xysize (1280, 260) ypos 460
+        add "praia_bg" xysize (1920, 1080)
 
-        text "Praia" size 34 color "#16324a" xpos 30 ypos 22
-        text "Quiosque de sorvete e máquina de garra no calçadão." size 16 color "#16324a" xpos 32 ypos 68
+        ## Título
+        frame:
+            xpos 24 ypos 20
+            background Solid("#120f1acc")
+            padding (18, 8)
+            text "Praia" size 34 color "#ffe1ef"
 
-        ## Quiosque de sorvete
-        button:
-            xpos 80 ypos 280
-            xysize (350, 220)
-            background Solid("#f4e3c3")
-            action CallInNewContext("icecream_shift")
-            vbox:
-                align (0.5, 0.5)
-                spacing 8
-                text "Quiosque de Sorvete" size 24 color "#5a3a1a" xalign 0.5
-                text "fazer sorvete para a Lia" size 15 color "#7a5a3a" xalign 0.5
-                text "e atender clientes" size 15 color "#7a5a3a" xalign 0.5
-                if icecream_visits > 0:
-                    text "turnos feitos: [icecream_visits]" size 13 color "#9a7a5a" xalign 0.5
+        ## Barra de opções na parte de baixo
+        frame:
+            xfill True
+            yalign 1.0
+            background Solid("#120f1ae6")
+            padding (30, 20)
 
-        ## Máquina de garra
-        button:
-            xpos 500 ypos 280
-            xysize (350, 220)
-            background Solid("#e8c9d8")
-            action CallInNewContext("claw_play")
-            vbox:
-                align (0.5, 0.5)
-                spacing 8
-                text "Máquina de Garra" size 24 color "#5a2a44" xalign 0.5
-                text "R$ [CLAW_COST] por partida" size 15 color "#7a4a64" xalign 0.5
-                text "brinquedos pegos: [toys_won]" size 15 color "#7a4a64" xalign 0.5
+            hbox:
+                xalign 0.5
+                spacing 22
 
-        ## Voltar
-        textbutton "Voltar ao quarto" action Hide("praia_screen") xalign 0.5 yalign 0.94 text_size 22
+                button:
+                    background Solid("#3a2333")
+                    hover_background Solid("#54334a")
+                    padding (24, 14)
+                    action CallInNewContext("icecream_shift")
+                    vbox:
+                        spacing 4
+                        text "Quiosque de Sorvete" size 26 color "#ffd166"
+                        text "fazer sorvete para a Lia e atender clientes" size 16 color "#c8b6dd"
+                        if icecream_visits > 0:
+                            text "turnos feitos: [icecream_visits]" size 14 color "#9d8fb8"
+
+                button:
+                    background Solid("#3a2333")
+                    hover_background Solid("#54334a")
+                    padding (24, 14)
+                    action CallInNewContext("claw_play")
+                    vbox:
+                        spacing 4
+                        text "Máquina de Garra" size 26 color "#ff9ec4"
+                        text "R$ [CLAW_COST] por partida" size 16 color "#c8b6dd"
+                        text "brinquedos pegos: [toys_won]" size 14 color "#9d8fb8"
+
+                button:
+                    background Solid("#241c33")
+                    hover_background Solid("#3a2f4d")
+                    padding (24, 14)
+                    yalign 0.5
+                    action Hide("praia_screen")
+                    text "Voltar ao quarto" size 22 color "#e8ddf5" yalign 0.5

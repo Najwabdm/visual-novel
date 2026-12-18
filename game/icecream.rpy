@@ -63,7 +63,7 @@ init python:
             txt = parts[0] + " e " + parts[1]
         else:
             txt = ", ".join(parts[:-1]) + " e " + parts[-1]
-        return "Pedido: " + txt
+        return txt
 
     def ic_reset_scoops():
         store.ic_scoops = []
@@ -196,16 +196,17 @@ screen icecream_screen():
 
         ## Placa do pedido
         frame:
-            xalign 0.96
-            yalign 0.04
+            xalign 0.97
+            yalign 0.03
             xmaximum 560
-            background "#ffffffdd"
-            padding (18, 12)
+            background "#fff6e8ee"
+            padding (20, 12)
             vbox:
-                spacing 6
-                text ic_order_text color "#241700" size 27
+                spacing 4
+                text "PEDIDO" size 17 color "#d1568a"
+                text ic_order_text color "#241700" size 26
                 if ic_order_line:
-                    text ic_order_line color "#6b4a1a" size 20
+                    text ic_order_line color "#6b4a1a" size 19
 
         ## Cliente ou Lia
         if ic_customer_img:
@@ -276,14 +277,14 @@ screen icecream_screen():
             focus_mask "icecream/mask_mintchoco.png"
             action Function(ic_add_scoop, "mintchoco")
 
-        ## Montagem do sorvete
-        add "icecream/cone_base.png" xpos 1180 ypos 480 anchor (0.5, 0.5)
+        ## Montagem do sorvete (sobre o balcão)
+        add "icecream/cone_base.png" xpos 1060 ypos 650 anchor (0.5, 0.5)
 
         for i, flavor in enumerate(ic_scoops):
-            add ("icecream/scoop_" + flavor + ".png") xpos 1180 ypos (290 - i * 62) anchor (0.5, 0.5)
+            add ("icecream/scoop_" + flavor + ".png") xpos 1060 ypos (460 - i * 62) anchor (0.5, 0.5)
 
         if ic_secret_added:
-            add "icecream/heart.png" xpos 1180 ypos 260 anchor (1.0, 0.9) rotate -10
+            add "icecream/heart.png" xpos 1060 ypos 430 anchor (1.0, 0.9) rotate -10
 
         $ matched = (len(ic_order) > 0) and (ic_scoops == ic_order)
         $ can_secret = matched and not ic_secret_added
@@ -291,28 +292,28 @@ screen icecream_screen():
         ## Enviar / Reiniciar
         if ic_scoops:
             if matched:
-                imagebutton:
-                    idle "btn_submit_idle.png"
-                    hover "btn_submit_hover_green.png"
-                    xalign 0.85 yalign 0.9
-                    action Return(True)
+                frame:
+                    xalign 0.88 yalign 0.88
+                    background "#e8f5e9f0"
+                    padding (26, 10)
+                    textbutton "Entregar" action Return(True) text_size 32 text_idle_color "#1b5e20" text_hover_color "#2e7d32"
             else:
-                imagebutton:
-                    idle "btn_submit_idle.png"
-                    hover "btn_submit_hover_red.png"
-                    xalign 0.85 yalign 0.9
-                    action Return(False)
+                frame:
+                    xalign 0.88 yalign 0.88
+                    background "#ffe9e9f0"
+                    padding (26, 10)
+                    textbutton "Entregar" action Return(False) text_size 32 text_idle_color "#b71c1c" text_hover_color "#d32f2f"
 
-            imagebutton:
-                idle "btn_reset_idle.png"
-                hover "btn_reset_hover.png"
-                xalign 0.13 yalign 0.9
-                action Function(ic_reset_scoops)
+            frame:
+                xalign 0.14 yalign 0.88
+                background "#ffffffdd"
+                padding (26, 10)
+                textbutton "Reiniciar" action Function(ic_reset_scoops) text_size 32 text_idle_color "#3a2a10" text_hover_color "#000000"
         else:
             frame:
-                xalign 0.5 yalign 0.97
-                background "#ffffff99"
-                padding (14, 6)
+                xalign 0.5 yalign 0.88
+                background "#fff6e8dd"
+                padding (18, 8)
                 text "Escolha os sabores na vitrine" size 24 color "#241700"
 
         ## Topping secreto (coração)
@@ -325,7 +326,11 @@ screen icecream_screen():
                 at ic_blink
 
         ## Sair do quiosque
-        textbutton "Sair do quiosque" action Return("exit") xalign 0.98 yalign 0.98 text_size 22
+        frame:
+            xalign 0.99 yalign 0.99
+            background "#120f1acc"
+            padding (16, 6)
+            textbutton "Sair do quiosque" action Return("exit") text_size 20 text_idle_color "#e8ddf5" text_hover_color "#ffffff"
 
 
 ## ============================================================
