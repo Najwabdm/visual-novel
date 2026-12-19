@@ -26,6 +26,7 @@ init python:
     LL_MIN_X = 60.0
     LL_MAX_X = 1220.0
     LL_SUPER_TIME = 5.0
+    LL_SPRITES = ["boy1", "boy2", "boy3"]
 
     def ll_start():
         store.ll_player_x = 640.0
@@ -76,6 +77,7 @@ init python:
             "rprogress": 0.0,
             "rival": None,
             "conquered": None,
+            "sprite": renpy.random.choice(LL_SPRITES),
         })
         store.ll_next_id += 1
 
@@ -197,20 +199,20 @@ init python:
                 store.ll_conquered += 1
                 if b["special"]:
                     store.ll_special += 1
-                store.ll_followers.append({"special": b["special"]})
+                store.ll_followers.append({"special": b["special"], "sprite": b["sprite"]})
                 if store.ll_conquered % 5 == 0:
                     store.ll_super_ready = True
                 if rival_id is not None:
                     for rv in store.ll_rivals:
                         if rv["id"] == rival_id:
                             rv["target"] = None
-                            rv["followers"].append(b["special"])
+                            rv["followers"].append({"special": b["special"], "sprite": b["sprite"]})
             else:
                 if rival_id is not None:
                     for rv in store.ll_rivals:
                         if rv["id"] == rival_id:
                             rv["target"] = None
-                            rv["followers"].append(b["special"])
+                            rv["followers"].append({"special": b["special"], "sprite": b["sprite"]})
 
         store.ll_boys = [b for b in store.ll_boys if b["conquered"] is None]
 
@@ -274,6 +276,12 @@ default ll_next_spawn = 0.0
 ## ============================================================
 ##  Tela do Love Laser
 ## ============================================================
+transform ll_bob:
+    yoffset 0
+    linear 0.6 yoffset -4
+    linear 0.6 yoffset 0
+    repeat
+
 screen love_laser_screen():
     modal True
     fixed:
@@ -323,13 +331,10 @@ screen love_laser_screen():
                 $ bx = int(b["x"])
                 $ by = int(b["lane"])
 
-                frame:
-                    xpos bx
-                    ypos by
-                    xysize (50, 66)
-                    background Solid("#ffd166" if b["special"] else "#6fa8dc")
+                add ("images/love_laser/" + b.get("sprite", "boy1") + ".png") at ll_bob xpos bx + 25 xanchor 0.5 ypos by + 70 yanchor 1.0 zoom 0.33
 
-                    text ("★" if b["special"] else "M") size 20 color "#1a1420" align (0.5, 0.5)
+                if b["special"]:
+                    text "★" size 20 color "#ffe14a" outlines [(2, "#1a1420", 0, 0)] xpos bx + 16 ypos by - 2
 
                 ## Barra do jogador (rosa)
                 if b["progress"] > 0.0:
@@ -369,35 +374,17 @@ screen love_laser_screen():
         for rv in ll_rivals:
             $ rx = int(rv["x"])
             for fi, f in enumerate(rv["followers"]):
-                frame:
-                    xpos max(10, rx - (fi + 1) * 50)
-                    ypos rv["y"] + 16
-                    xysize (40, 50)
-                    background Solid("#ffd166" if f else "#6fa8dc")
-                    text "♥" size 16 color "#b0447a" align (0.5, 0.5)
-            frame:
-                xpos rx
-                ypos rv["y"]
-                xysize (48, 64)
-                background Solid("#b0447a")
-                text "rival" size 12 color "#ffffff" align (0.5, 0.5)
+                $ fspr = (f.get("sprite", "boy1") if isinstance(f, dict) else "boy1")
+                add ("images/love_laser/" + fspr + ".png") at ll_bob xpos max(10, rx - (fi + 1) * 50) + 20 xanchor 0.5 ypos rv["y"] + 68 yanchor 1.0 zoom 0.2
+            add ("images/love_laser/" + ("rival1" if rv["id"] == 0 else "rival2") + ".png") at ll_bob xpos rx + 24 xanchor 0.5 ypos rv["y"] + 68 yanchor 1.0 zoom 0.34
 
         ## Filas de seguidores do jogador
         for fi, f in enumerate(ll_followers):
-            frame:
-                xpos max(10, int(ll_player_x) - (fi + 1) * 56)
-                ypos LL_PLAYER_Y + 14
-                xysize (44, 56)
-                background Solid("#ffd166" if f["special"] else "#6fa8dc")
-                text "♥" size 18 color "#c2185b" align (0.5, 0.5)
+            $ fspr = (f.get("sprite", "boy1") if isinstance(f, dict) else "boy1")
+            add ("images/love_laser/" + fspr + ".png") at ll_bob xpos max(10, int(ll_player_x) - (fi + 1) * 56) + 20 xanchor 0.5 ypos LL_PLAYER_Y + 70 yanchor 1.0 zoom 0.2
 
         ## Garota (jogadora)
-        frame:
-            xpos int(ll_player_x)
-            ypos LL_PLAYER_Y
-            xysize (50, 70)
-            background Solid("#e8558f")
-            text "você" size 12 color "#ffffff" align (0.5, 0.5)
+        add "images/love_laser/player.png" at ll_bob xpos int(ll_player_x) + 25 xanchor 0.5 ypos LL_PLAYER_Y + 76 yanchor 1.0 zoom 0.36
 
         ## Resultado final
         if ll_finished:
@@ -423,5 +410,7 @@ screen love_laser_screen():
 
 label love_laser:
     $ ll_start()
+    $ screen_transition(tr_minigame)
     call screen love_laser_screen
+    $ screen_transition(tr_minigame)
     return

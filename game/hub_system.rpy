@@ -93,11 +93,14 @@ init python:
         if stress_delta:
             store.stress = max(0, min(100, store.stress + stress_delta))
 
+        old_per = period_for(store.clock_minutes)
         new_time = store.clock_minutes + minutes
         if new_time >= 24 * 60:
             new_time = 24 * 60 - 1
             renpy.notify("Já é quase meia-noite. Hora de dormir.")
         store.clock_minutes = new_time
+        if period_for(store.clock_minutes) != old_per:
+            screen_transition(tr_room)
 
         renpy.restart_interaction()
         if run_event:
@@ -105,8 +108,11 @@ init python:
         return True
 
     def sleep_action():
+        old_per = period_for(store.clock_minutes)
         store.day += 1
         store.clock_minutes = 7 * 60
+        if period_for(store.clock_minutes) != old_per:
+            screen_transition(tr_room)
 
         ## Conta vencendo ou atrasada
         if store.bill_due:
@@ -135,13 +141,11 @@ init python:
 
     def open_card_table():
         if advance_time(10, 5, run_event=False):
-            renpy.show_screen("card_table_screen")
-            renpy.restart_interaction()
+            open_place("card_table_screen", tr_minigame)
 
     def open_computer():
         if advance_time(5, 0, run_event=False):
-            renpy.show_screen("computer_screen")
-            renpy.restart_interaction()
+            open_place("computer_screen", tr_minigame)
 
     def open_door_menu():
         renpy.show_screen("door_menu_screen")
@@ -597,7 +601,7 @@ screen computer_screen():
                         textbutton ("Pagar conta R$ " + str(bill_total_due())) action Function(open_bill) background None text_size 13 text_color "#ff9ec4" text_hover_color "#ffffff" yalign 0.5
                     else:
                         text ("Aluguel: dia " + str(next_bill_day)) size 12 color "#9d8fb8" yalign 0.5
-                    textbutton "Sair" action Hide("computer_screen") xalign 1.0
+                    textbutton "Sair" action Function(close_place, "computer_screen", tr_minigame) xalign 1.0
 
                 hbox:
                     spacing 12
@@ -696,4 +700,4 @@ screen computer_screen():
                                     text "Love Laser" size 20 color "#ff9ec4"
                                     text "Minigame arcade: use o laser rosa para conquistar os meninos do corredor antes do sinal tocar." size 14 color "#cbbddb" xsize 600
                                     text "Mouse: mover e segurar para atirar. ESPAÇO: Super Laser." size 13 color "#9d8fb8"
-                                textbutton "Jogar Love Laser" action [Hide("computer_screen"), CallInNewContext("love_laser")] yalign 0.5
+                                textbutton "Jogar Love Laser" action [Function(close_place, "computer_screen", tr_minigame), CallInNewContext("love_laser")] yalign 0.5

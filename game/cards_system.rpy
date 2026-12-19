@@ -297,7 +297,7 @@ screen card_table_screen():
             offset (-20, 70)
             spacing 10
             textbutton "Fichário" action Show("binder_screen")
-            textbutton "Voltar ao Quarto" action Hide("card_table_screen")
+            textbutton "Voltar ao Quarto" action Function(close_place, "card_table_screen", tr_minigame)
 
         ## 6 slots de exposição
         vbox:

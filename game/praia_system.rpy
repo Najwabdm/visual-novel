@@ -9,14 +9,14 @@ init python:
 
     def ir_para_praia():
         if advance_time(30, 5, run_event=False):
+            screen_transition(tr_place)
             if renpy.get_screen("rua_screen"):
                 renpy.hide_screen("rua_screen")
             renpy.show_screen("praia_screen")
             renpy.restart_interaction()
 
     def sair_de_casa():
-        renpy.show_screen("rua_screen")
-        renpy.restart_interaction()
+        open_place("rua_screen", tr_place)
 
 
 ## ============================================================
@@ -47,7 +47,7 @@ screen rua_screen():
             xalign 0.5 yalign 1.0 offset (0, -30)
             xysize (280, 64)
             background Solid("#241c33")
-            action Hide("rua_screen")
+            action Function(close_place, "rua_screen", tr_place)
             text "Voltar para casa" size 20 color "#e8ddf5" align (0.5, 0.5)
 
 
@@ -107,5 +107,5 @@ screen praia_screen():
                     hover_background Solid("#3a2f4d")
                     padding (24, 14)
                     yalign 0.5
-                    action Hide("praia_screen")
+                    action Function(close_place, "praia_screen", tr_place)
                     text "Voltar ao quarto" size 22 color "#e8ddf5" yalign 0.5

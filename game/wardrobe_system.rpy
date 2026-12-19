@@ -205,8 +205,7 @@ init python:
     ## --------------------------------------------------------
     def open_wardrobe():
         if advance_time(5, 0, run_event=False):
-            renpy.show_screen("wardrobe_screen")
-            renpy.restart_interaction()
+            open_place("wardrobe_screen", tr_minigame)
 
 
 ## ============================================================
@@ -276,7 +275,7 @@ screen wardrobe_screen():
                     yalign 0.5
                     background Solid("#3a2333")
                     padding (16, 4)
-                    textbutton "Fechar" action Hide("wardrobe_screen") text_size 18
+                    textbutton "Fechar" action Function(close_place, "wardrobe_screen", tr_minigame) text_size 18
 
         ## Prévia do personagem (placeholders)
         frame:

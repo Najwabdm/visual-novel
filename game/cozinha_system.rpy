@@ -7,8 +7,7 @@
 init python:
 
     def ir_para_cozinha():
-        renpy.show_screen("cozinha_screen")
-        renpy.restart_interaction()
+        open_place("cozinha_screen", tr_place)
 
 
 ## ============================================================
@@ -40,5 +39,5 @@ screen cozinha_screen():
             xalign 0.5 yalign 1.0 offset (0, -30)
             xysize (280, 64)
             background Solid("#241c33")
-            action Hide("cozinha_screen")
+            action Function(close_place, "cozinha_screen", tr_place)
             text "Voltar ao quarto" size 20 color "#e8ddf5" align (0.5, 0.5)
