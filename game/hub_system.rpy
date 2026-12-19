@@ -20,6 +20,13 @@ init python:
         "Madrugada": "#0f0d1a",
     }
 
+    PERIOD_BG_IMG = {
+        "Manhã":     "images/bg_quarto_manha.png",
+        "Tarde":     "images/bg_quarto_tarde.png",
+        "Noite":     "images/bg_quarto_noite.png",
+        "Madrugada": "images/bg_quarto_madrugada.png",
+    }
+
     def period_for(minutes):
         h = (minutes // 60) % 24
         if 5 <= h < 12:
@@ -275,12 +282,13 @@ screen hub_screen():
 
         $ per = period_for(clock_minutes)
 
-        add Solid(PERIOD_BG[per])
+        add PERIOD_BG_IMG[per]
+        add Solid("#120f1a55")
         add Solid("#00000044") xysize (1280, 170) yalign 1.0
 
         use hub_hud
 
-        text "O Quarto" size 26 color "#cbbddb" xpos 24 ypos 60
+        text "O Quarto" size 26 color "#ffe9f5" xpos 24 ypos 60
 
         ## Janela
         button:
@@ -420,96 +428,125 @@ screen computer_screen():
         at custom_zoom
         xysize (1280, 720)
         style_prefix "custom"
-        add Solid("#0d1420")
+
+        ## Papel de parede e luz do pacote MDRG
+        add Solid("#0b0a12")
+        add "images/mdrg/01_wallpaper_820x560.png" xysize (1280, 874) align (0.5, 0.5)
+        add Solid("#120f1a99")
 
         frame:
             align (0.5, 0.5)
-            xysize (820, 560)
-            background Solid("#16233a")
-            padding (18, 16)
+            xysize (980, 660)
+            background Solid("#1a1428dd")
+            padding (16, 12)
 
             vbox:
-                spacing 12
+                spacing 8
 
                 hbox:
                     spacing 16
-                    text "LiaOS" size 22 color "#8fc7ff" yalign 0.5
-                    text "Energia: [energy]/[max_energy]" size 14 color "#9d8fb8" yalign 0.5
+                    add "images/mdrg/14_barra_titulo_mdrg.png" zoom 0.8 yalign 0.5
+                    text "LiaOS" size 20 color "#8fc7ff" yalign 0.5
+                    text "Energia: [energy]/[max_energy]" size 14 color "#c8b6dd" yalign 0.5
                     text "R$ [money]" size 14 color "#ffd166" yalign 0.5
                     textbutton "Sair" action Hide("computer_screen") xalign 1.0
 
                 hbox:
                     spacing 12
-                    textbutton "Início" action SetVariable("computer_tab", "inicio")
-                    textbutton "Loja de Roupas" action SetVariable("computer_tab", "roupas")
-                    textbutton "Jogos" action SetVariable("computer_tab", "jogos")
+                    button:
+                        action SetVariable("computer_tab", "inicio")
+                        background Solid("#5b3f86" if computer_tab == "inicio" else "#2a1f3d")
+                        hover_background Solid("#6d4da0")
+                        padding (8, 4)
+                        add "images/mdrg/02_icon_inicio.png" fit "contain" xysize (92, 78)
+                    button:
+                        action SetVariable("computer_tab", "roupas")
+                        background Solid("#5b3f86" if computer_tab == "roupas" else "#2a1f3d")
+                        hover_background Solid("#6d4da0")
+                        padding (8, 4)
+                        add "images/mdrg/03_icon_loja_roupas.png" fit "contain" xysize (92, 78)
+                    button:
+                        action SetVariable("computer_tab", "jogos")
+                        background Solid("#5b3f86" if computer_tab == "jogos" else "#2a1f3d")
+                        hover_background Solid("#6d4da0")
+                        padding (8, 4)
+                        add "images/mdrg/04_icon_jogos.png" fit "contain" xysize (92, 78)
 
-                if computer_tab == "inicio":
-                    hbox:
-                        spacing 12
-                        textbutton "Trabalhar (1h, -15 energia)" action Function(work_online)
-                        textbutton "Loja de Cartas (-R$ [PACK_PRICE])" action Function(buy_pack_online)
-                        text "Pacotes guardados: [unopened_packs]" size 14 color "#9d8fb8" yalign 0.5
+                    text "Pacotes guardados: [unopened_packs]" size 14 color "#c8b6dd" yalign 0.5
 
-                    frame:
-                        xfill True
-                        ysize 320
-                        background Solid("#0f1929")
-                        padding (12, 10)
+                frame:
+                    xfill True
+                    ysize 456
+                    background Solid("#0f1929dd")
+                    padding (12, 10)
+
+                    if computer_tab == "inicio":
                         vbox:
-                            spacing 10
-                            text "Mensagens" size 18 color "#cbbddb"
+                            spacing 12
+                            hbox:
+                                spacing 12
+                                textbutton "Trabalhar (1h, -15 energia)" action Function(work_online)
+                                textbutton "Loja de Cartas (-R$ [PACK_PRICE])" action Function(buy_pack_online)
+
+                            frame:
+                                xfill True
+                                ysize 340
+                                background Solid("#0b1320")
+                                padding (12, 10)
+                                vbox:
+                                    spacing 10
+                                    text "Mensagens" size 18 color "#cbbddb"
+                                    vpgrid:
+                                        cols 1
+                                        spacing 8
+                                        ysize 260
+                                        scrollbars "vertical"
+                                        mousewheel True
+                                        for msg in reversed(computer_messages):
+                                            text msg size 15 color "#c8d6e8"
+
+                    elif computer_tab == "roupas":
+                        vbox:
+                            spacing 6
+                            text "Loja de Roupas" size 18 color "#cbbddb"
+                            text "Para você e para a Lia. As roupas compradas ficam no guarda-roupa do quarto." size 13 color "#9d8fb8"
+
                             vpgrid:
-                                cols 1
-                                spacing 8
-                                ysize 250
+                                cols 2
+                                spacing 10
+                                xfill True
+                                ysize 370
                                 scrollbars "vertical"
                                 mousewheel True
-                                for msg in reversed(computer_messages):
-                                    text msg size 15 color "#c8d6e8"
 
-                elif computer_tab == "roupas":
-                    vbox:
-                        spacing 4
-                        text "Loja de Roupas" size 18 color "#cbbddb"
-                        text "Para você e para a Lia. As roupas compradas ficam no guarda-roupa do quarto." size 13 color "#9d8fb8"
+                                for cid in CLOTHES_SHOP_IDS:
+                                    $ item = CLOTHES_DB[cid]
+                                    frame:
+                                        xsize 438
+                                        background Solid("#131d2e")
+                                        padding (10, 8)
+                                        hbox:
+                                            spacing 10
+                                            add Solid(item["color"]) xysize (34, 34) yalign 0.5
+                                            vbox:
+                                                spacing 2
+                                                text item["name"] size 15 color "#e8ddf5"
+                                                text (SLOT_LABELS[item["slot"]] + " - " + item["style"]) size 12 color STYLE_COLORS[item["style"]]
+                                            if cid in clothes_owned:
+                                                text "Já tem" size 14 color "#5fd38d" yalign 0.5
+                                            else:
+                                                textbutton ("R$ " + str(item["price"])) action Function(buy_clothing, cid) yalign 0.5
 
-                    vpgrid:
-                        cols 2
-                        spacing 10
-                        xfill True
-                        ysize 360
-                        scrollbars "vertical"
-                        mousewheel True
-
-                        for cid in CLOTHES_SHOP_IDS:
-                            $ item = CLOTHES_DB[cid]
-                            frame:
-                                xsize 372
-                                background Solid("#0f1929")
-                                padding (10, 8)
-                                hbox:
-                                    spacing 10
-                                    add Solid(item["color"]) xysize (34, 34) yalign 0.5
-                                    vbox:
-                                        spacing 2
-                                        text item["name"] size 15 color "#e8ddf5"
-                                        text (SLOT_LABELS[item["slot"]] + " - " + item["style"]) size 12 color STYLE_COLORS[item["style"]]
-                                    if cid in clothes_owned:
-                                        text "Já tem" size 14 color "#5fd38d" yalign 0.5
-                                    else:
-                                        textbutton ("R$ " + str(item["price"])) action Function(buy_clothing, cid) yalign 0.5
-
-                elif computer_tab == "jogos":
-                    frame:
-                        xfill True
-                        background Solid("#0f1929")
-                        padding (16, 14)
-                        hbox:
-                            spacing 16
-                            vbox:
-                                spacing 6
-                                text "Love Laser" size 20 color "#ff9ec4"
-                                text "Minigame arcade: use o laser rosa para conquistar os meninos do corredor antes do sinal tocar." size 14 color "#9d8fb8" xsize 560
-                                text "Mouse: mover e segurar para atirar. ESPAÇO: Super Laser." size 13 color "#6f6388"
-                            textbutton "Jogar Love Laser" action [Hide("computer_screen"), CallInNewContext("love_laser")] yalign 0.5
+                    elif computer_tab == "jogos":
+                        frame:
+                            xfill True
+                            background Solid("#131d2e")
+                            padding (16, 14)
+                            hbox:
+                                spacing 16
+                                vbox:
+                                    spacing 6
+                                    text "Love Laser" size 20 color "#ff9ec4"
+                                    text "Minigame arcade: use o laser rosa para conquistar os meninos do corredor antes do sinal tocar." size 14 color "#cbbddb" xsize 600
+                                    text "Mouse: mover e segurar para atirar. ESPAÇO: Super Laser." size 13 color "#9d8fb8"
+                                textbutton "Jogar Love Laser" action [Hide("computer_screen"), CallInNewContext("love_laser")] yalign 0.5

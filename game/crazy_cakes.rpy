@@ -157,7 +157,8 @@ screen crazy_cakes_screen():
         xysize (1280, 720)
         style_prefix "custom"
 
-        add Solid("#1a1420")
+        add "images/bg_cozinha.png"
+        add Solid("#0f0b18aa")
         $ now = time.time()
 
         ## HUD

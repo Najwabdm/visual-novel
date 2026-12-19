@@ -281,11 +281,8 @@ screen love_laser_screen():
         xysize (1280, 720)
         style_prefix "custom"
 
-        add Solid("#1a1626")
-        ## Chão do corredor
-        add Solid("#241f33") xysize (1280, 230) yalign 1.0
-        ## Linhas do corredor
-        add Solid("#2e2840") xysize (1280, 6) ypos 505
+        add "images/bg_corredor_laser.png"
+        add Solid("#1a162655")
 
         $ now = time.time()
         $ super_on = now < ll_super_until
@@ -319,8 +316,6 @@ screen love_laser_screen():
                     textbutton "Ativar Super Laser (Espaço)" action Function(ll_activate_super)
                 textbutton "Desistir" action Return() xalign 1.0
 
-        ## Texto do cenário
-        text "corredor da escola" size 16 color "#4d4266" xpos 30 ypos 70
 
         ## Meninos
         for b in ll_boys:

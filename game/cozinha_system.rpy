@@ -21,7 +21,8 @@ screen cozinha_screen():
         xysize (1280, 720)
         style_prefix "custom"
 
-        add Solid("#2b2a22")
+        add "images/bg_cozinha.png"
+        add Solid("#0f0b1866")
         text "Cozinha" size 26 color "#ffe1b0" xpos 24 ypos 30
 
         button:

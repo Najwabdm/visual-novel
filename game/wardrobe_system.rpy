@@ -247,7 +247,8 @@ screen wardrobe_screen():
         $ hair_color = outfit.get("hair_color", "#2f2a44")
         $ skin_tone = outfit.get("skin", "#f2d3c2")
 
-        add Solid("#17121f")
+        add "images/bg_guarda_roupa.png"
+        add Solid("#17121f66")
 
         ## Topo
         frame:

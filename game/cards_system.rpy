@@ -21,101 +21,114 @@ init python:
     BINDER_PER_PAGE = 6
 
     RARITY_INFO = {
-        "Comum":    {"color": "#8899a6"},
-        "Rara":     {"color": "#4aa3ff"},
-        "Épica":    {"color": "#b46aff"},
-        "Lendária": {"color": "#ffcc44"},
+        "Comum":    {"color": "#8899a6", "frame": "images/cards/frame_common.png"},
+        "Rara":     {"color": "#4aa3ff", "frame": "images/cards/frame_rare.png"},
+        "Épica":    {"color": "#b46aff", "frame": "images/cards/frame_epic.png"},
+        "Lendária": {"color": "#ffcc44", "frame": "images/cards/frame_legendary.png"},
     }
 
     ## --------------------------------------------------------
     ##  Banco de dados das cartas
     ##    weight -> peso de drop (quanto maior, mais comum)
     ##    sell   -> valor de venda de uma cópia repetida
+    ##    art    -> arte da carta (pacote My Little Pony)
     ## --------------------------------------------------------
     CARD_DB = {
         "c01": {
-            "name": "Parafuso Enferrujado",
-            "rarity": "Comum",
-            "weight": 100,
-            "sell": 3,
-            "desc": "Um parafuso solto embaixo da cama. Nenhum móvel do quarto usa esse tipo.",
-        },
-        "c02": {
-            "name": "Fita Cassete",
-            "rarity": "Comum",
-            "weight": 100,
-            "sell": 3,
-            "desc": "Etiqueta escrita à mão: 'não escute depois da meia-noite'.",
-        },
-        "c03": {
-            "name": "Olho de Vidro",
-            "rarity": "Comum",
-            "weight": 100,
-            "sell": 4,
-            "desc": "Ainda pisca quando ninguém está olhando.",
-        },
-        "c04": {
-            "name": "Chave do Quarto",
-            "rarity": "Comum",
-            "weight": 100,
-            "sell": 4,
-            "desc": "Abre a porta... só pelo lado de fora.",
-        },
-        "c05": {
-            "name": "Pétala Seca",
-            "rarity": "Comum",
-            "weight": 100,
-            "sell": 2,
-            "desc": "Pétala de plástico. Cheira a óleo queimado.",
-        },
-        "c06": {
-            "name": "Borboleta de Metal",
-            "rarity": "Rara",
-            "weight": 40,
-            "sell": 12,
-            "desc": "As asas batem um segundo depois do som.",
-        },
-        "c07": {
-            "name": "Sorriso Rachado",
-            "rarity": "Rara",
-            "weight": 40,
-            "sell": 14,
-            "desc": "Um sorriso pintado que continua largo demais quando você desvia o olhar.",
-        },
-        "c08": {
-            "name": "Coração de Relógio",
-            "rarity": "Rara",
-            "weight": 40,
-            "sell": 12,
-            "desc": "Tique-taque. Às vezes ele pula um batimento de propósito.",
-        },
-        "c09": {
-            "name": "Garota de Porcelana",
+            "name": "Twilight Sparkle",
             "rarity": "Épica",
             "weight": 12,
             "sell": 40,
-            "desc": "Selada em uma caixa de vidro. A plaquinha diz: 'ela ainda não está pronta'.",
+            "art": "images/cards/pony_twilight.png",
+            "desc": "A pônei mais estudiosa de Ponyville. Sabe tudo sobre magia, menos como relaxar.",
         },
-        "c10": {
-            "name": "Lágrima de Óleo",
+        "c02": {
+            "name": "Rainbow Dash",
+            "rarity": "Rara",
+            "weight": 40,
+            "sell": 12,
+            "art": "images/cards/pony_rainbow.png",
+            "desc": "Rápida, barulhenta e dona da nuvem mais estilosa do céu.",
+        },
+        "c03": {
+            "name": "Pinkie Pie",
+            "rarity": "Rara",
+            "weight": 40,
+            "sell": 12,
+            "art": "images/cards/pony_pinkie.png",
+            "desc": "Se você ouvir uma festa, provavelmente é ela. Se não ouvir, também é ela.",
+        },
+        "c04": {
+            "name": "Fluttershy",
+            "rarity": "Rara",
+            "weight": 40,
+            "sell": 12,
+            "art": "images/cards/pony_fluttershy.png",
+            "desc": "Fala baixinho e cuida de todo bicho que encontra. Cuidado com a cara de brava.",
+        },
+        "c05": {
+            "name": "Rarity",
+            "rarity": "Rara",
+            "weight": 40,
+            "sell": 12,
+            "art": "images/cards/pony_rarity.png",
+            "desc": "Costureira da alta sociedade. O vestido mais bonito é sempre o próximo.",
+        },
+        "c06": {
+            "name": "Applejack",
             "rarity": "Épica",
             "weight": 12,
-            "sell": 45,
-            "desc": "Uma gota negra que nunca seca. Faz o chão lembrar de fome.",
+            "sell": 40,
+            "art": "images/cards/pony_applejack.png",
+            "desc": "Dona da fazenda Apple. Honesta até demais e forte como um trator.",
         },
-        "c11": {
-            "name": "Noiva do Robô",
+        "c07": {
+            "name": "As Mane 6",
             "rarity": "Lendária",
             "weight": 3,
             "sell": 150,
-            "desc": "Véu de fios. Aliança de aço. Ela espera no quarto do fundo.",
+            "art": "images/cards/pony_mane6.png",
+            "desc": "As seis amigas juntas. A amizade é literalmente a magia que salva Equestria.",
+        },
+        "c08": {
+            "name": "Twilight (Garota)",
+            "rarity": "Comum",
+            "weight": 100,
+            "sell": 3,
+            "art": "images/cards/pony_twilight_eg.png",
+            "desc": "Twilight com duas pernas e um cabelo que desafia a gravidade.",
+        },
+        "c09": {
+            "name": "Rainbow (Garota)",
+            "rarity": "Comum",
+            "weight": 100,
+            "sell": 3,
+            "art": "images/cards/pony_rainbow_eg.png",
+            "desc": "Rainbow no mundo humano. Ainda aposta corrida com todo mundo.",
+        },
+        "c10": {
+            "name": "Applejack (Garota)",
+            "rarity": "Comum",
+            "weight": 100,
+            "sell": 3,
+            "art": "images/cards/pony_applejack_eg.png",
+            "desc": "Cowgirl de chapéu e botas. Trabalha na lanchonete e nunca reclama do café.",
+        },
+        "c11": {
+            "name": "Apple Bloom",
+            "rarity": "Comum",
+            "weight": 100,
+            "sell": 3,
+            "art": "images/cards/pony_applebloom_eg.png",
+            "desc": "A caçula da família Apple, sempre inventando moda com as amigas.",
         },
         "c12": {
-            "name": "Última Mensagem",
-            "rarity": "Lendária",
-            "weight": 3,
-            "sell": 200,
-            "desc": "Uma carta que se escreve sozinha, sempre com a mesma frase: 'volte para mim'.",
+            "name": "Rarity (Garota)",
+            "rarity": "Comum",
+            "weight": 100,
+            "sell": 3,
+            "art": "images/cards/pony_rarity_eg.png",
+            "desc": "Estilista de olho roxo e óculos de armação. Nada de mau gosto por perto.",
         },
     }
 
@@ -204,47 +217,41 @@ default slot_editing = 0
 ##  Peças reutilizáveis de carta
 ## ============================================================
 
-## Frente da carta (placeholder colorido pela raridade).
+## Frente da carta: arte da pônei + moldura da raridade.
 screen card_face(card_id, w=160, h=230, count=0):
     style_prefix "custom"
     $ c = CARD_DB[card_id]
-    $ col = RARITY_INFO[c["rarity"]]["color"]
-    frame:
+    $ info = RARITY_INFO[c["rarity"]]
+    $ col = info["color"]
+    fixed:
         xysize (w, h)
-        background Solid(col)
-        padding (3, 3)
-        frame:
-            background Solid("#201a2b")
-            padding (6, 6)
-            vbox:
-                spacing 4
-                add Solid(col) xysize (w - 24, h - 130)
-                text (c["name"]) size 12 color "#ffffff" xsize (w - 24)
-                text (c["rarity"]) size 10 color col
-                if count > 0:
-                    text ("x" + str(count)) size 11 color "#ffd166" xalign 1.0
+        add Solid("#1b1626")
+        add c["art"] fit "contain" xsize int(w * 0.82) ysize int(h * 0.58) xalign 0.5 yalign 0.43
+        add info["frame"] fit "contain" xysize (w, h)
+        text c["rarity"] size max(10, int(h * 0.052)) color col xalign 0.5 yalign 0.062
+        text c["name"] size max(11, int(h * 0.058)) color "#3a2b4d" xalign 0.5 yalign 0.865 xsize int(w * 0.74) text_align 0.5
+        if count > 0:
+            frame:
+                xalign 1.0 yalign 0.0 offset (-3, 3)
+                background Solid("#120f1ad9")
+                padding (5, 2)
+                text ("x" + str(count)) size 12 color "#ffd166"
 
 ## Verso da carta (pacote fechado).
 screen card_back(w=160, h=230):
     style_prefix "custom"
-    frame:
+    fixed:
         xysize (w, h)
-        background Solid("#4b3a6b")
-        padding (3, 3)
-        frame:
-            background Solid("#241c33")
-            text "?" size 48 color "#8a76b8" align (0.5, 0.5)
+        add "images/cards/card_back.png" fit "contain" xysize (w, h)
 
 ## Carta ainda não descoberta (silhueta escura).
 screen card_silhouette(w=160, h=230):
     style_prefix "custom"
-    frame:
+    fixed:
         xysize (w, h)
-        background Solid("#2a2435")
-        padding (3, 3)
-        frame:
-            background Solid("#1b1622")
-            text "?" size 48 color "#3d3550" align (0.5, 0.5)
+        add Solid("#171221")
+        add "images/cards/card_back.png" fit "contain" xysize (w, h) alpha 0.18
+        text "?" size 48 color "#5a4f75" align (0.5, 0.5)
 
 
 ## ============================================================
@@ -257,7 +264,8 @@ screen card_table_screen():
         at custom_zoom
         xysize (1280, 720)
         style_prefix "custom"
-        add Solid("#120f1a")
+        add "images/bg_mesa_cartas.png"
+        add Solid("#00000066")
 
         ## HUD
         frame:
@@ -321,7 +329,8 @@ screen pack_reveal_screen():
         at custom_zoom
         xysize (1280, 720)
         style_prefix "custom"
-        add Solid("#0d0a14")
+        add "images/bg_mesa_cartas.png"
+        add Solid("#0d0a14dd")
 
         text "Pacote aberto!" size 30 color "#cbbddb" align (0.5, 0.08)
 
@@ -351,7 +360,8 @@ screen binder_screen():
         at custom_zoom
         xysize (1280, 720)
         style_prefix "custom"
-        add Solid("#120f1a")
+        add "images/bg_mesa_cartas.png"
+        add Solid("#120f1acc")
 
         $ total_pages = binder_pages()
         $ first = binder_page * BINDER_PER_PAGE
@@ -401,7 +411,8 @@ screen slot_picker_screen():
         at custom_zoom
         xysize (1280, 720)
         style_prefix "custom"
-        add Solid("#0d0a14")
+        add "images/bg_mesa_cartas.png"
+        add Solid("#0d0a14cc")
 
         text ("Escolher carta para o slot " + str(slot_editing + 1)) size 26 color "#cbbddb" align (0.5, 0.05)
 
