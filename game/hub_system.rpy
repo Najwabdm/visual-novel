@@ -727,15 +727,29 @@ screen computer_screen():
                                                 textbutton ("R$ " + str(item["price"])) action Function(buy_clothing, cid) yalign 0.5
 
                     elif computer_tab == "jogos":
-                        frame:
-                            xfill True
-                            background Solid("#131d2e")
-                            padding (16, 14)
-                            hbox:
-                                spacing 16
-                                vbox:
-                                    spacing 6
-                                    text "Love Laser" size 20 color "#ff9ec4"
-                                    text "Minigame arcade: use o laser rosa para conquistar os meninos do corredor antes do sinal tocar." size 14 color "#cbbddb" xsize 600
-                                    text "Mouse: mover e segurar para atirar. ESPAÇO: Super Laser." size 13 color "#9d8fb8"
-                                textbutton "Jogar Love Laser" action [Function(close_place, "computer_screen", tr_minigame), CallInNewContext("love_laser")] yalign 0.5
+                        vbox:
+                            spacing 10
+                            frame:
+                                xfill True
+                                background Solid("#131d2e")
+                                padding (16, 12)
+                                hbox:
+                                    spacing 16
+                                    vbox:
+                                        spacing 4
+                                        text "Love Laser" size 20 color "#ff9ec4"
+                                        text "Minigame arcade: use o laser rosa para conquistar os meninos do corredor antes do sinal tocar." size 14 color "#cbbddb" xsize 600
+                                        text "Mouse: mover e segurar para atirar. ESPAÇO: Super Laser." size 13 color "#9d8fb8"
+                                    textbutton "Jogar Love Laser" action [Function(close_place, "computer_screen", tr_minigame), CallInNewContext("love_laser")] yalign 0.5
+                            frame:
+                                xfill True
+                                background Solid("#131d2e")
+                                padding (16, 12)
+                                hbox:
+                                    spacing 16
+                                    vbox:
+                                        spacing 4
+                                        text "Colorir" size 20 color "#8fe3c8"
+                                        text "Escolha uma cor e pinte desenhos fofos. Cada desenho concluído acalma o estresse." size 14 color "#cbbddb" xsize 600
+                                        text "Clique nas áreas do desenho para pintar." size 13 color "#9d8fb8"
+                                    textbutton "Abrir Colorir" action [Function(close_place, "computer_screen", tr_minigame), CallInNewContext("colorir")] yalign 0.5

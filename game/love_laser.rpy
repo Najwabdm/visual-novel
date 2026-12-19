@@ -21,10 +21,13 @@ init python:
     import time
 
     LL_DURATION = 75.0
-    LL_PLAYER_Y = 590
-    LL_LANES = [230, 340, 450]
-    LL_MIN_X = 60.0
-    LL_MAX_X = 1220.0
+    LL_PLAYER_FEET = 668
+    LL_BOY_ZOOM = 0.66
+    LL_RIVAL_ZOOM = 0.70
+    LL_FOLLOWER_ZOOM = 0.42
+    LL_LANES = [388, 496, 604]
+    LL_MIN_X = 90.0
+    LL_MAX_X = 1140.0
     LL_SUPER_TIME = 5.0
     LL_SPRITES = ["boy1", "boy2", "boy3"]
 
@@ -34,8 +37,8 @@ init python:
         store.ll_target = None
         store.ll_boys = []
         store.ll_rivals = [
-            {"id": 0, "x": 300.0, "y": 560, "dir": 1, "speed": 95.0, "target": None, "followers": []},
-            {"id": 1, "x": 900.0, "y": 560, "dir": -1, "speed": 80.0, "target": None, "followers": []},
+            {"id": 0, "x": 300.0, "y": 656, "dir": 1, "speed": 95.0, "target": None, "followers": []},
+            {"id": 1, "x": 900.0, "y": 656, "dir": -1, "speed": 80.0, "target": None, "followers": []},
         ]
         store.ll_followers = []
         store.ll_running = True
@@ -68,7 +71,7 @@ init python:
         speed = renpy.random.uniform(55.0, 100.0) * (0.85 if special else 1.0)
         store.ll_boys.append({
             "id": store.ll_next_id,
-            "x": -55.0 if from_left else 1335.0,
+            "x": -85.0 if from_left else 1350.0,
             "lane": lane,
             "dir": 1 if from_left else -1,
             "speed": speed,
@@ -118,14 +121,14 @@ init python:
         for b in store.ll_boys:
             if b["conquered"] is None:
                 b["x"] += b["dir"] * b["speed"] * dt
-                if b["x"] < -70.0 or b["x"] > 1350.0:
+                if b["x"] < -100.0 or b["x"] > 1370.0:
                     continue
             kept.append(b)
         store.ll_boys = kept
 
         ## Alvo do jogador: menino mais perto do X da garota.
         best = None
-        best_d = 95.0
+        best_d = 110.0
         for b in store.ll_boys:
             if b["conquered"] is not None:
                 continue
@@ -174,7 +177,7 @@ init python:
                 rv["x"] -= rv["speed"] * dt
             rv["x"] = max(LL_MIN_X - 20.0, min(LL_MAX_X + 20.0, rv["x"]))
 
-            if tgt is not None and abs((tgt["x"] + 25.0) - rv["x"]) < 60.0:
+            if tgt is not None and abs((tgt["x"] + 25.0) - rv["x"]) < 70.0:
                 tgt["rprogress"] = min(100.0, tgt["rprogress"] + 9.0 * dt)
 
         ## Quem conquistou cada menino.
@@ -206,7 +209,6 @@ init python:
                     for rv in store.ll_rivals:
                         if rv["id"] == rival_id:
                             rv["target"] = None
-                            rv["followers"].append({"special": b["special"], "sprite": b["sprite"]})
             else:
                 if rival_id is not None:
                     for rv in store.ll_rivals:
@@ -322,7 +324,7 @@ screen love_laser_screen():
                     text "SUPER LASER!" size 18 color "#ffe14a" yalign 0.5
                 elif ll_super_ready:
                     textbutton "Ativar Super Laser (Espaço)" action Function(ll_activate_super)
-                textbutton "Desistir" action Return() xalign 1.0
+                textbutton "Desistir" action Return() xalign 1.0 background Solid("#3a2a5aee") hover_background Solid("#5a3f8aee") padding (12, 4) text_size 14 text_color "#e8ddf5" text_hover_color "#ffffff"
 
 
         ## Meninos
@@ -330,61 +332,62 @@ screen love_laser_screen():
             if b["conquered"] is None:
                 $ bx = int(b["x"])
                 $ by = int(b["lane"])
+                $ boy_h = int(240 * LL_BOY_ZOOM)
 
-                add ("images/love_laser/" + b.get("sprite", "boy1") + ".png") at ll_bob xpos bx + 25 xanchor 0.5 ypos by + 70 yanchor 1.0 zoom 0.33
+                add ("images/love_laser/" + b.get("sprite", "boy1") + ".png") at ll_bob xpos bx + 25 xanchor 0.5 ypos by yanchor 1.0 zoom LL_BOY_ZOOM
 
                 if b["special"]:
-                    text "★" size 20 color "#ffe14a" outlines [(2, "#1a1420", 0, 0)] xpos bx + 16 ypos by - 2
+                    text "★" size 24 color "#ffe14a" outlines [(2, "#1a1420", 0, 0)] xpos bx + 48 ypos by - boy_h + 4
 
                 ## Barra do jogador (rosa)
                 if b["progress"] > 0.0:
                     frame:
-                        xpos bx
-                        ypos by - 22
-                        xysize (54, 8)
+                        xpos bx + 25 - 36
+                        ypos by - boy_h - 22
+                        xysize (72, 9)
                         background Solid("#2a2435")
-                        add Solid("#ff4fa3") xysize (max(1, int(54 * b["progress"] / 100.0)), 8)
+                        add Solid("#ff4fa3") xysize (max(1, int(72 * b["progress"] / 100.0)), 9)
 
                 ## Barra da rival (amarela)
                 if b["rprogress"] > 0.0:
                     frame:
-                        xpos bx
-                        ypos by - 12
-                        xysize (54, 8)
+                        xpos bx + 25 - 36
+                        ypos by - boy_h - 11
+                        xysize (72, 9)
                         background Solid("#2a2435")
-                        add Solid("#e8c84a") xysize (max(1, int(54 * b["rprogress"] / 100.0)), 8)
+                        add Solid("#e8c84a") xysize (max(1, int(72 * b["rprogress"] / 100.0)), 9)
 
                 ## Aviso de disputa
                 if b["progress"] > 0.0 and b["rprogress"] > 0.0:
-                    text "DISPUTA!" size 12 color "#ffe14a" xpos bx - 6 ypos by - 42
+                    text "DISPUTA!" size 13 color "#ffe14a" outlines [(2, "#3a2400", 0, 0)] xpos bx - 4 ypos by - boy_h - 44
 
         ## Laser rosa (bolinhas entre os olhos da garota e o alvo)
         if laser_on and tb is not None:
             $ lx0 = ll_player_x + 25.0
-            $ ly0 = LL_PLAYER_Y + 16.0
+            $ ly0 = LL_PLAYER_FEET - 138.0
             $ lx1 = tb["x"] + 25.0
-            $ ly1 = tb["lane"] + 30.0
-            for k in range(14):
-                $ t = k / 13.0
+            $ ly1 = tb["lane"] - int(240 * LL_BOY_ZOOM * 0.5)
+            for k in range(18):
+                $ t = k / 17.0
                 $ px = int(lx0 + (lx1 - lx0) * t)
                 $ py = int(ly0 + (ly1 - ly0) * t)
-                add Solid("#ffe14a" if super_on else "#ff4fa3") xpos px - 4 ypos py - 4 xysize (9 if super_on else 7, 9 if super_on else 7)
+                add Solid("#ffe14a" if super_on else "#ff4fa3") xpos px - 4 ypos py - 4 xysize (10 if super_on else 8, 10 if super_on else 8)
 
         ## Rivais
         for rv in ll_rivals:
             $ rx = int(rv["x"])
             for fi, f in enumerate(rv["followers"]):
                 $ fspr = (f.get("sprite", "boy1") if isinstance(f, dict) else "boy1")
-                add ("images/love_laser/" + fspr + ".png") at ll_bob xpos max(10, rx - (fi + 1) * 50) + 20 xanchor 0.5 ypos rv["y"] + 68 yanchor 1.0 zoom 0.2
-            add ("images/love_laser/" + ("rival1" if rv["id"] == 0 else "rival2") + ".png") at ll_bob xpos rx + 24 xanchor 0.5 ypos rv["y"] + 68 yanchor 1.0 zoom 0.34
+                add ("images/love_laser/" + fspr + ".png") xpos max(10, rx - (fi + 1) * 66) + 20 xanchor 0.5 ypos rv["y"] - 6 yanchor 1.0 zoom LL_FOLLOWER_ZOOM
+            add ("images/love_laser/" + ("rival1" if rv["id"] == 0 else "rival2") + ".png") at ll_bob xpos rx + 24 xanchor 0.5 ypos rv["y"] yanchor 1.0 zoom LL_RIVAL_ZOOM
 
         ## Filas de seguidores do jogador
         for fi, f in enumerate(ll_followers):
             $ fspr = (f.get("sprite", "boy1") if isinstance(f, dict) else "boy1")
-            add ("images/love_laser/" + fspr + ".png") at ll_bob xpos max(10, int(ll_player_x) - (fi + 1) * 56) + 20 xanchor 0.5 ypos LL_PLAYER_Y + 70 yanchor 1.0 zoom 0.2
+            add ("images/love_laser/" + fspr + ".png") xpos max(10, int(ll_player_x) - (fi + 1) * 72) + 20 xanchor 0.5 ypos LL_PLAYER_FEET yanchor 1.0 zoom LL_FOLLOWER_ZOOM
 
         ## Garota (jogadora)
-        add "images/love_laser/player.png" at ll_bob xpos int(ll_player_x) + 25 xanchor 0.5 ypos LL_PLAYER_Y + 76 yanchor 1.0 zoom 0.36
+        add "images/love_laser/player.png" at ll_bob xpos int(ll_player_x) + 25 xanchor 0.5 ypos LL_PLAYER_FEET yanchor 1.0 zoom 0.8
 
         ## Resultado final
         if ll_finished:

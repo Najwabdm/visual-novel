@@ -23,6 +23,13 @@ init python:
         "toy_2": (860, 530),
         "toy_3": (1230, 510),
     }
+    ## Faixa em que o centro da garra precisa estar para pegar cada brinquedo.
+    CLAW_GRAB = {
+        "toy_1": (660, 820),
+        "toy_2": (900, 1060),
+        "toy_3": (1287, 1447),
+    }
+    CLAW_CENTER_OFFSET = 129
 
     def claw_start_play():
         if store.money < CLAW_COST:
@@ -41,14 +48,13 @@ init python:
         renpy.restart_interaction()
 
     def claw_try_grab():
-        x = store.claw_x
+        cx = store.claw_x + CLAW_CENTER_OFFSET
         grabbed = None
-        if 530 <= x <= 645 and "toy_1" not in store.claw_caught_play:
-            grabbed = "toy_1"
-        elif 830 <= x <= 880 and "toy_2" not in store.claw_caught_play:
-            grabbed = "toy_2"
-        elif 1130 <= x <= 1230 and "toy_3" not in store.claw_caught_play:
-            grabbed = "toy_3"
+        for toy in CLAW_TOYS:
+            lo, hi = CLAW_GRAB[toy]
+            if lo <= cx <= hi and toy not in store.claw_caught_play:
+                grabbed = toy
+                break
 
         if grabbed:
             store.claw_caught_play.append(grabbed)

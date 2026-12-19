@@ -123,6 +123,14 @@ init python:
         renpy.restart_interaction()
 
 
+## Pulso rápido dos avisos VIRAR!/PRONTA!
+transform cc_pulse:
+    alpha 0.65
+    linear 0.22 alpha 1.0
+    linear 0.22 alpha 0.65
+    repeat
+
+
 ## ============================================================
 ##  Estado do minigame
 ## ============================================================
@@ -183,7 +191,7 @@ screen crazy_cakes_screen():
                 action Function(cc_click, i)
 
                 if p is None:
-                    text "+" size 24 color "#ffffff55" align (0.5, 0.5)
+                    text "+" size 30 color "#ffffff77" outlines [(2, "#3a1a2a88", 0, 0)] align (0.5, 0.5)
                 else:
                     $ info = CC_PHASES[p["phase"]]
                     $ el = now - p["since"]
@@ -196,10 +204,19 @@ screen crazy_cakes_screen():
                     if p["phase"] in ("side1", "flip", "side2", "ready"):
                         for k in range(4):
                             $ bt = (el * 1.7 + k * 0.29) % 1.0
-                            add Solid("#ffffff99"):
-                                xysize (6, 6)
+                            add "images/crazy_cakes/bubble.png":
+                                xysize (10 - k, 10 - k)
+                                alpha (1.0 - bt * 0.7)
                                 xpos 44 + ((k * 19) % 40)
                                 ypos int(40 - bt * 28)
+
+                    ## Aviso em cima da panqueca
+                    if p["phase"] == "flip":
+                        text "VIRAR!" size 16 color "#ffe14a" outlines [(2, "#3a1a00", 0, 0)] align (0.5, 0.02) at cc_pulse
+                    elif p["phase"] == "ready":
+                        text "PRONTA!" size 16 color "#7dffb0" outlines [(2, "#0a3a1a", 0, 0)] align (0.5, 0.02) at cc_pulse
+                    elif p["phase"] == "burnt":
+                        text "QUEIMOU" size 13 color "#ff9a9a" outlines [(2, "#2a0a0a", 0, 0)] align (0.5, 0.02)
 
                     ## Barra de tempo do estágio
                     if info["dur"] is not None:

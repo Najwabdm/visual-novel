@@ -106,6 +106,30 @@ init python:
     CLOTHES_SHOP_IDS = [cid for cid, c in CLOTHES_DB.items() if c["price"] > 0]
 
     ## --------------------------------------------------------
+    ##  Formas das peças no boneco (assets em images/wardrobe/)
+    ## --------------------------------------------------------
+    WARDROBE_TOP_SHAPE = {
+        "top_tee": "short", "top_jersey": "short",
+        "top_hoodie": "long", "top_jacket": "long", "top_blouse": "long",
+        "top_blazer": "long", "top_shirt": "long", "top_dark": "long",
+        "top_tank": "tank",
+    }
+    WARDROBE_BOTTOM_SHAPE = {
+        "bottom_jeans": "pants", "bottom_slacks": "pants",
+        "bottom_cargo": "pants", "bottom_black": "pants",
+        "bottom_shortjeans": "shorts", "bottom_shorts": "shorts",
+        "bottom_skirt": "skirt", "bottom_dark": "skirt",
+    }
+    WARDROBE_SHOES_SHAPE = {
+        "shoes_boots": "boots",
+    }
+    WARDROBE_EXTRA_SHAPE = {
+        "extra_glasses": "glasses", "extra_scarf": "scarf",
+        "extra_cap": "cap", "extra_choker": "choker",
+        "extra_fone": "fone", "extra_hat": "hat", "extra_beanie": "beanie",
+    }
+
+    ## --------------------------------------------------------
     ##  Funções do guarda-roupa
     ## --------------------------------------------------------
     def wardrobe_outfit(who):
@@ -300,55 +324,27 @@ screen wardrobe_screen():
                     xysize (340, 420)
                     xalign 0.5
 
-                    add Solid("#00000033") xpos 60 ypos 404 xysize (220, 14)
+                    add Solid("#00000022") xpos 105 ypos 392 xysize (130, 12)
 
-                    ## Cabeça
-                    add Solid(skin_tone) xpos 125 ypos 42 xysize (90, 90)
-                    add Solid("#1c1626") xpos 142 ypos 80 xysize (14, 10)
-                    add Solid("#1c1626") xpos 184 ypos 80 xysize (14, 10)
+                    ## Boneco em camadas coloridas (estilo papel de boneca)
+                    add Transform("images/wardrobe/hair_back_" + hair_style + ".png", matrixcolor=TintMatrix(hair_color))
+                    add Transform("images/wardrobe/skin.png", matrixcolor=TintMatrix(skin_tone))
 
-                    ## Penteado (blocos coloridos)
-                    if hair_style == "curto":
-                        add Solid(hair_color) xpos 113 ypos 22 xysize (114, 32)
-                    elif hair_style == "medio":
-                        add Solid(hair_color) xpos 113 ypos 22 xysize (114, 32)
-                        add Solid(hair_color) xpos 113 ypos 44 xysize (16, 62)
-                        add Solid(hair_color) xpos 211 ypos 44 xysize (16, 62)
-                    elif hair_style == "longo":
-                        add Solid(hair_color) xpos 113 ypos 22 xysize (114, 32)
-                        add Solid(hair_color) xpos 110 ypos 40 xysize (19, 156)
-                        add Solid(hair_color) xpos 211 ypos 40 xysize (19, 156)
-                    elif hair_style == "coque":
-                        add Solid(hair_color) xpos 113 ypos 22 xysize (114, 32)
-                        add Solid(hair_color) xpos 155 ypos 0 xysize (30, 28)
-                    elif hair_style == "rabo":
-                        add Solid(hair_color) xpos 113 ypos 22 xysize (114, 32)
-                        add Solid(hair_color) xpos 219 ypos 46 xysize (24, 84)
-                    elif hair_style == "trancas":
-                        add Solid(hair_color) xpos 113 ypos 22 xysize (114, 32)
-                        add Solid(hair_color) xpos 111 ypos 52 xysize (16, 96)
-                        add Solid(hair_color) xpos 213 ypos 52 xysize (16, 96)
-                    elif hair_style == "cacheado":
-                        add Solid(hair_color) xpos 113 ypos 22 xysize (114, 32)
-                        add Solid(hair_color) xpos 103 ypos 40 xysize (26, 30)
-                        add Solid(hair_color) xpos 103 ypos 72 xysize (20, 24)
-                        add Solid(hair_color) xpos 211 ypos 40 xysize (26, 30)
-                        add Solid(hair_color) xpos 217 ypos 72 xysize (20, 24)
-                    elif hair_style == "moicano":
-                        add Solid(hair_color) xpos 150 ypos 4 xysize (40, 50)
-                    ## "calvo" não desenha cabelo
+                    if outfit.get("bottom"):
+                        add Transform("images/wardrobe/bottom_" + WARDROBE_BOTTOM_SHAPE.get(outfit["bottom"], "pants") + ".png", matrixcolor=TintMatrix(wardrobe_color("bottom", outfit["bottom"])))
+                    if outfit.get("top"):
+                        add Transform("images/wardrobe/top_" + WARDROBE_TOP_SHAPE.get(outfit["top"], "short") + ".png", matrixcolor=TintMatrix(wardrobe_color("top", outfit["top"])))
+                    if outfit.get("shoes"):
+                        add Transform("images/wardrobe/shoes_" + WARDROBE_SHOES_SHAPE.get(outfit["shoes"], "shoes") + ".png", matrixcolor=TintMatrix(wardrobe_color("shoes", outfit["shoes"])))
 
-                    ## Roupa
-                    add Solid(wardrobe_color("top", outfit.get("top"))) xpos 95 ypos 142 xysize (150, 140)
-                    add Solid(wardrobe_color("bottom", outfit.get("bottom"))) xpos 100 ypos 282 xysize (140, 100)
-                    add Solid(wardrobe_color("shoes", outfit.get("shoes"))) xpos 100 ypos 384 xysize (62, 24)
-                    add Solid(wardrobe_color("shoes", outfit.get("shoes"))) xpos 178 ypos 384 xysize (62, 24)
+                    add Transform("images/wardrobe/hair_front_" + hair_style + ".png", matrixcolor=TintMatrix(hair_color))
+                    add "images/wardrobe/face.png"
 
                     ## Acessório
                     if outfit.get("extra"):
-                        add Solid(wardrobe_color("extra", outfit.get("extra"))) xpos 119 ypos 62 xysize (102, 14)
+                        add Transform("images/wardrobe/extra_" + WARDROBE_EXTRA_SHAPE.get(outfit["extra"], "scarf") + ".png", matrixcolor=TintMatrix(wardrobe_color("extra", outfit["extra"])))
                     else:
-                        text "sem acessório" size 11 color "#5a4f75" xalign 0.5 ypos 448
+                        text "sem acessório" size 11 color "#5a4f75" xalign 0.5 ypos 402
 
                 hbox:
                     spacing 14
@@ -397,33 +393,36 @@ screen wardrobe_screen():
                         if skin_tone == st:
                             text "▲" size 10 color "#ffffff" yalign 0.5
 
-                vpgrid:
-                    cols 3
-                    spacing 8
+                viewport:
                     xfill True
-                    ysize 430
+                    ysize 444
                     scrollbars "vertical"
                     mousewheel True
+                    draggable True
 
-                    for slot, slot_label in WARDROBE_SLOTS:
-                        vbox:
-                            spacing 6
-                            xsize 232
-                            text slot_label size 16 color "#9d8fb8"
+                    vbox:
+                        spacing 8
+                        xfill True
 
-                            for cid, item in CLOTHES_DB.items():
-                                if item["slot"] == slot and cid in clothes_owned:
-                                    button:
-                                        xfill True
-                                        action Function(wardrobe_equip, slot, cid)
-                                        background Solid(("#3a2f4d" if outfit.get(slot) == cid else "#2a2233"))
-                                        padding (8, 6)
-                                        hbox:
-                                            spacing 8
-                                            add Solid(item["color"]) xysize (24, 24) yalign 0.5
-                                            vbox:
-                                                text item["name"] size 14 color "#e8ddf5"
-                                                text item["style"] size 11 color STYLE_COLORS[item["style"]]
+                        for slot, slot_label in WARDROBE_SLOTS:
+                            vbox:
+                                spacing 4
+                                xfill True
+                                text slot_label size 15 color "#c8b6dd"
 
-                            if slot == "extra":
-                                textbutton "Tirar acessório" action Function(wardrobe_equip, slot, None) text_size 14
+                                for cid, item in CLOTHES_DB.items():
+                                    if item["slot"] == slot and cid in clothes_owned:
+                                        button:
+                                            xfill True
+                                            action Function(wardrobe_equip, slot, cid)
+                                            background Solid(("#3a2f4d" if outfit.get(slot) == cid else "#2a2233"))
+                                            hover_background Solid("#4a3d63")
+                                            padding (10, 5)
+                                            hbox:
+                                                spacing 8
+                                                add Solid(item["color"]) xysize (22, 22) yalign 0.5
+                                                text item["name"] size 14 color "#e8ddf5" yalign 0.5
+                                                text item["style"] size 11 color STYLE_COLORS[item["style"]] yalign 0.5
+
+                                if slot == "extra":
+                                    textbutton "Tirar acessório" action Function(wardrobe_equip, slot, None) background Solid("#3a2a5a") hover_background Solid("#5a3f8a") padding (10, 4) text_size 13 text_color "#e8ddf5" text_hover_color "#ffffff" xalign 0.0
