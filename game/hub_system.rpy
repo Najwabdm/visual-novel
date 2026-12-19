@@ -82,6 +82,14 @@ init python:
             renpy.show_screen("computer_screen")
             renpy.restart_interaction()
 
+    def open_door_menu():
+        renpy.show_screen("door_menu_screen")
+        renpy.restart_interaction()
+
+    def open_sleep_confirm():
+        renpy.show_screen("sleep_confirm_screen")
+        renpy.restart_interaction()
+
     def look_window():
         if advance_time(15, 2, run_event=True):
             renpy.notify("Você observa a rua por um tempo.")
@@ -209,44 +217,53 @@ default pending_event = None
 
 
 ## ============================================================
-##  HUD fixo (dia, período, dinheiro, barras)
+##  HUD compacto (flutua no canto, sem tampar a arte)
 ## ============================================================
 screen hub_hud():
     style_prefix "custom"
     $ per = period_for(clock_minutes)
 
     frame:
-        xfill True
-        yalign 0.0
-        background Solid("#120f1a")
-        padding (16, 8)
+        xpos 14 ypos 12
+        background Solid("#120d1eb8")
+        padding (14, 8)
 
         hbox:
-            spacing 22
+            spacing 14
             yalign 0.5
 
-            text "Dia [day]" size 18 color "#cbbddb" yalign 0.5
-            text "[per]  [clock_text(clock_minutes)]" size 18 color "#e8ddf5" yalign 0.5
-            text "R$ [money]" size 18 color "#ffd166" yalign 0.5
+            text "Dia [day]" size 15 color "#f3e6ff" yalign 0.5
+            text "[per] [clock_text(clock_minutes)]" size 15 color "#e8ddf5" yalign 0.5
+            text "R$ [money]" size 15 color "#ffd166" yalign 0.5
 
             hbox:
-                spacing 6
+                spacing 4
                 yalign 0.5
-                text "Energia" size 14 color "#9d8fb8" yalign 0.5
-                bar value StaticValue(energy, max_energy) xsize 110 ysize 14 yalign 0.5 left_bar Solid("#5fd38d") right_bar Solid("#2a2435")
+                text "Energia" size 11 color "#9d8fb8" yalign 0.5
+                bar value StaticValue(energy, max_energy) xsize 60 ysize 8 yalign 0.5 left_bar Solid("#5fd38d") right_bar Solid("#2a2435")
 
             hbox:
-                spacing 6
+                spacing 4
                 yalign 0.5
-                text "Estresse" size 14 color "#9d8fb8" yalign 0.5
-                bar value StaticValue(stress, 100) xsize 110 ysize 14 yalign 0.5 left_bar Solid("#e06a8a") right_bar Solid("#2a2435")
+                text "Estresse" size 11 color "#9d8fb8" yalign 0.5
+                bar value StaticValue(stress, 100) xsize 60 ysize 8 yalign 0.5 left_bar Solid("#e06a8a") right_bar Solid("#2a2435")
 
             for name in residents:
-                text "[name] [affinity.get(name, 0)]" size 14 color "#f0a6c2" yalign 0.5
+                button:
+                    background None
+                    hover_background Solid("#2a1f3dcc")
+                    padding (6, 2)
+                    action Function(talk_to, name)
+                    tooltip (name + " - conversar")
+                    text "[name] [affinity.get(name, 0)]" size 13 color "#f0a6c2" hover_color "#ffffff" yalign 0.5
+
+
+## Brilho rosa que pulsa ao passar o mouse sobre um ponto da arte.
+image hotspot_glow = Animation("images/ui/hotspot_glow_a.png", 0.6, "images/ui/hotspot_glow_b.png", 0.6)
 
 
 ## ============================================================
-##  Quarto (Hub principal)
+##  Quarto (Hub principal) - point and click
 ## ============================================================
 screen hub_screen():
     modal True
@@ -256,118 +273,128 @@ screen hub_screen():
         style_prefix "custom"
 
         $ per = period_for(clock_minutes)
+        $ tip = GetTooltip()
 
         add PERIOD_BG_IMG[per]
-        add Solid("#120f1a55")
-        add Solid("#00000044") xysize (1280, 170) yalign 1.0
 
         use hub_hud
 
-        text "O Quarto" size 26 color "#ffe9f5" xpos 24 ypos 60
-
-        ## Janela
+        ## Computador (mesa e monitor, canto esquerdo)
         button:
-            xpos 40 ypos 120
-            xysize (220, 140)
-            background Solid("#2a3a52" if per in ("Noite", "Madrugada") else "#7fb6d9")
-            action Function(look_window)
-            vbox:
-                align (0.5, 0.5)
-                text "Janela" size 18 color "#e8ddf5" xalign 0.5
-                text "olhar" size 13 color "#3a4a5a" xalign 0.5
+            xpos 4 ypos 280 xysize (396, 416)
+            background None
+            hover_background Frame("hotspot_glow", 38, 38)
+            action Function(open_computer)
+            tooltip "Computador - abrir"
 
-        ## Guarda-roupa
+        ## Armário (armários suspensos acima da cama)
         button:
-            xpos 330 ypos 120
-            xysize (230, 150)
-            background Solid("#33253f")
+            xpos 604 ypos 2 xysize (668, 160)
+            background None
+            hover_background Frame("hotspot_glow", 38, 38)
             action Function(open_wardrobe)
-            vbox:
-                align (0.5, 0.5)
-                spacing 6
-                text "Guarda-roupa" size 20 color "#cbbddb" xalign 0.5
-                text "se vestir e vestir a Lia" size 13 color "#9d8fb8" xalign 0.5
+            tooltip "Armário - abrir"
 
         ## Cama
         button:
-            xpos 40 ypos 300
-            xysize (260, 220)
-            background Solid("#241c33")
-            action Function(sleep_action)
-            vbox:
-                align (0.5, 0.5)
-                spacing 6
-                text "Cama" size 22 color "#cbbddb" xalign 0.5
-                text "dormir até amanhã" size 13 color "#9d8fb8" xalign 0.5
+            xpos 682 ypos 420 xysize (570, 208)
+            background None
+            hover_background Frame("hotspot_glow", 38, 38)
+            action Function(open_sleep_confirm)
+            tooltip "Cama - dormir até amanhã"
 
-        ## Mesa de cartas
+        ## Mesa de cartas (criado-mudo com abajur)
         button:
-            xpos 330 ypos 300
-            xysize (260, 220)
-            background Solid("#2a2233")
+            xpos 526 ypos 350 xysize (154, 262)
+            background None
+            hover_background Frame("hotspot_glow", 38, 38)
             action Function(open_card_table)
-            vbox:
-                align (0.5, 0.5)
-                spacing 6
-                text "Mesa" size 22 color "#cbbddb" xalign 0.5
-                text "de Cartas" size 18 color "#9d8fb8" xalign 0.5
-                text "-5 energia" size 13 color "#6f6388" xalign 0.5
+            tooltip "Mesa de Cartas - jogar (-5 energia)"
 
-        ## Computador
+        ## Porta (cozinha / sair de casa)
         button:
-            xpos 620 ypos 300
-            xysize (260, 220)
-            background Solid("#1e2a3a")
-            action Function(open_computer)
+            xpos 372 ypos 66 xysize (126, 548)
+            background None
+            hover_background Frame("hotspot_glow", 38, 38)
+            action Function(open_door_menu)
+            tooltip "Porta - cozinha ou sair de casa"
+
+        ## Legenda do ponto sob o mouse; dica quando nada está sob o mouse
+        if tip:
+            frame:
+                xalign 0.5 yalign 1.0 offset (0, -38)
+                background Solid("#150f24ee")
+                padding (18, 8)
+                text tip size 18 color "#ffe9f5"
+        else:
+            text "Passe o mouse para explorar" size 12 color "#fff0f699" xalign 0.5 yalign 1.0 offset (0, -12)
+
+        hbox:
+            xalign 1.0 yalign 1.0 offset (-14, -10)
+            spacing 14
+            textbutton "+R$ 100" action SetVariable("money", money + 100) background None text_size 11 text_color "#ffffff44" text_hover_color "#ffffffcc"
+            textbutton "Sair" action Return() background None text_size 11 text_color "#ffffff44" text_hover_color "#ffffffcc"
+
+
+## ============================================================
+##  Pop-up da porta: cozinha ou sair de casa
+## ============================================================
+screen door_menu_screen():
+    modal True
+    fixed:
+        at custom_zoom
+        xysize (1280, 720)
+        style_prefix "custom"
+
+        add Solid("#0b081299")
+
+        frame:
+            align (0.5, 0.5)
+            background Solid("#1a1428f2")
+            padding (34, 24)
+
             vbox:
-                align (0.5, 0.5)
-                spacing 6
-                text "Computador" size 22 color "#cbbddb" xalign 0.5
-                text "trabalho, loja, roupas, jogos" size 13 color "#9d8fb8" xalign 0.5
+                spacing 14
+                xsize 300
+                text "Porta" size 22 color "#ffe9f5" xalign 0.5
 
-        ## Outros lugares: cozinha e sair de casa
-        hbox:
-            xpos 40 ypos 560
-            spacing 20
+                textbutton "Ir para a Cozinha" action [Hide("door_menu_screen"), Function(ir_para_cozinha)] xalign 0.5 background None
+                text "Crazy Cakes" size 12 color "#c9a26a" xalign 0.5
 
-            button:
-                xysize (300, 100)
-                background Solid("#3a3324")
-                action Function(ir_para_cozinha)
-                vbox:
-                    align (0.5, 0.5)
-                    spacing 4
-                    text "Ir para a Cozinha" size 20 color "#ffe1b0" xalign 0.5
-                    text "Crazy Cakes" size 13 color "#c9a26a" xalign 0.5
+                textbutton "Sair de Casa" action [Hide("door_menu_screen"), Function(sair_de_casa)] xalign 0.5 background None
+                text "praia, quiosque e garra" size 12 color "#8fb8cc" xalign 0.5
 
-            button:
-                xysize (300, 100)
-                background Solid("#234a63")
-                action Function(sair_de_casa)
-                vbox:
-                    align (0.5, 0.5)
-                    spacing 4
-                    text "Sair de Casa" size 20 color "#bfe6ff" xalign 0.5
-                    text "praia" size 13 color "#8fb8cc" xalign 0.5
+                null height 6
+                textbutton "Fechar" action Hide("door_menu_screen") xalign 0.5 background None text_color "#9d8fb8" text_hover_color "#ffffff"
 
-        ## Moradores (pontos clicáveis)
-        for i, name in enumerate(residents):
-            button:
-                xpos 930 ypos (300 + i * 140)
-                xysize (200, 120)
-                background Solid("#3a2333")
-                action Function(talk_to, name)
-                vbox:
-                    align (0.5, 0.5)
-                    spacing 4
-                    text name size 20 color "#f0a6c2" xalign 0.5
-                    text "conversar" size 13 color "#9d8fb8" xalign 0.5
 
-        hbox:
-            xalign 0.5 yalign 1.0 offset (0, -16)
-            spacing 26
-            textbutton "+100 moedas (teste)" action SetVariable("money", money + 100)
-            textbutton "Sair do jogo" action Return()
+## ============================================================
+##  Confirmação de dormir
+## ============================================================
+screen sleep_confirm_screen():
+    modal True
+    fixed:
+        at custom_zoom
+        xysize (1280, 720)
+        style_prefix "custom"
+
+        add Solid("#0b081299")
+
+        frame:
+            align (0.5, 0.5)
+            background Solid("#1a1428f2")
+            padding (34, 24)
+
+            vbox:
+                spacing 14
+                xsize 340
+                text "Dormir até amanhã?" size 22 color "#ffe9f5" xalign 0.5
+                text ("A energia volta ao máximo e começa o dia " + str(day + 1) + ".") size 14 color "#cbbddb" xalign 0.5 text_align 0.5
+                hbox:
+                    xalign 0.5
+                    spacing 26
+                    textbutton "Dormir" action [Hide("sleep_confirm_screen"), Function(sleep_action)] background None
+                    textbutton "Cancelar" action Hide("sleep_confirm_screen") background None text_color "#9d8fb8" text_hover_color "#ffffff"
 
 
 ## ============================================================
