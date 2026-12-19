@@ -41,6 +41,47 @@ init python:
         return "%02d:%02d" % ((minutes // 60) % 24, minutes % 60)
 
     ## --------------------------------------------------------
+    ##  Conta semanal: aluguel + manutenção da Lia
+    ## --------------------------------------------------------
+    BILL_RENT = 70
+    BILL_MAINTENANCE = 30
+    BILL_TOTAL = BILL_RENT + BILL_MAINTENANCE
+    BILL_LATE_FEE = 15
+    BILL_POWER_MAX_ENERGY = 70
+    BILL_INTERNET_LATE_DAYS = 3
+
+    def bill_total_due():
+        return BILL_TOTAL + BILL_LATE_FEE * store.bill_days_late
+
+    def bill_internet_cut():
+        return store.bill_due and store.bill_days_late >= BILL_INTERNET_LATE_DAYS
+
+    def pay_bill():
+        amount = bill_total_due()
+        if store.money < amount:
+            renpy.notify("Dinheiro insuficiente. Faltam R$ %d." % (amount - store.money))
+            return
+        store.money -= amount
+        store.bill_due = False
+        store.bill_days_late = 0
+        store.max_energy = 100
+        store.next_bill_day += 7
+        store.stress = max(0, store.stress - 6)
+        store.computer_messages.append("Você pagou aluguel e manutenção (R$ %d). Próxima conta no dia %d." % (amount, store.next_bill_day))
+        renpy.notify("Contas pagas: -R$ %d." % amount)
+        renpy.hide_screen("bill_screen")
+        renpy.restart_interaction()
+
+    def open_bill():
+        renpy.show_screen("bill_screen")
+        renpy.restart_interaction()
+
+    def defer_bill():
+        renpy.hide_screen("bill_screen")
+        renpy.notify("Conta adiada. A multa sobe R$ %d por dia de atraso." % BILL_LATE_FEE)
+        renpy.restart_interaction()
+
+    ## --------------------------------------------------------
     ##  Ações que gastam energia e avançam o relógio
     ## --------------------------------------------------------
     def advance_time(minutes, energy_cost=0, stress_delta=0, run_event=True):
@@ -66,10 +107,30 @@ init python:
     def sleep_action():
         store.day += 1
         store.clock_minutes = 7 * 60
+
+        ## Conta vencendo ou atrasada
+        if store.bill_due:
+            store.bill_days_late += 1
+            store.stress = min(100, store.stress + 8)
+            if store.bill_days_late == 1:
+                store.max_energy = BILL_POWER_MAX_ENERGY
+                store.energy = min(store.energy, store.max_energy)
+                store.computer_messages.append("Luz cortada: conta atrasada. Energia máxima caiu para %d." % BILL_POWER_MAX_ENERGY)
+            elif store.bill_days_late == BILL_INTERNET_LATE_DAYS:
+                store.computer_messages.append("Internet cortada: sem trabalho online até pagar a conta.")
+            store.computer_messages.append("Conta atrasada há %d dia(s). Total: R$ %d." % (store.bill_days_late, bill_total_due()))
+        elif store.day >= store.next_bill_day:
+            store.bill_due = True
+            store.bill_days_late = 0
+            store.computer_messages.append("Nova conta: aluguel R$ %d + manutenção R$ %d = R$ %d. Vence hoje." % (BILL_RENT, BILL_MAINTENANCE, bill_total_due()))
+
         store.energy = store.max_energy
-        store.stress = max(0, store.stress - 25)
+        store.stress = max(0, store.stress - (10 if store.bill_due else 25))
         renpy.notify("Você dormiu. Dia %d começou." % store.day)
         renpy.restart_interaction()
+        if store.bill_due:
+            renpy.show_screen("bill_screen")
+            renpy.restart_interaction()
         maybe_trigger_event()
 
     def open_card_table():
@@ -109,6 +170,9 @@ init python:
     ##  Computador: trabalho, loja e mensagens
     ## --------------------------------------------------------
     def work_online():
+        if bill_internet_cut():
+            renpy.notify("Sem internet: a conta está atrasada há %d dias. Pague para voltar a trabalhar." % store.bill_days_late)
+            return
         if not advance_time(60, 15, stress_delta=5, run_event=False):
             return
         ganho = renpy.random.randint(25, 45)
@@ -214,6 +278,9 @@ default residents = ["Lia"]
 default affinity = {"Lia": 0}
 default computer_messages = ["Bem-vindo ao LiaOS."]
 default pending_event = None
+default next_bill_day = 7
+default bill_due = False
+default bill_days_late = 0
 
 
 ## ============================================================
@@ -235,6 +302,11 @@ screen hub_hud():
             text "Dia [day]" size 15 color "#f3e6ff" yalign 0.5
             text "[per] [clock_text(clock_minutes)]" size 15 color "#e8ddf5" yalign 0.5
             text "R$ [money]" size 15 color "#ffd166" yalign 0.5
+
+            if bill_due:
+                textbutton ("Conta R$ " + str(bill_total_due())) action Function(open_bill) background Solid("#4a1f2ecc") hover_background Solid("#7a2f47ee") padding (8, 2) text_size 13 text_color "#ff9ec4" text_hover_color "#ffffff" yalign 0.5
+            else:
+                text ("Aluguel: dia " + str(next_bill_day)) size 11 color "#9d8fb8" yalign 0.5
 
             hbox:
                 spacing 4
@@ -334,6 +406,76 @@ screen hub_screen():
             spacing 14
             textbutton "+R$ 100" action SetVariable("money", money + 100) background None text_size 11 text_color "#ffffff44" text_hover_color "#ffffffcc"
             textbutton "Sair" action Return() background None text_size 11 text_color "#ffffff44" text_hover_color "#ffffffcc"
+
+
+## ============================================================
+##  Conta da semana: aluguel + manutenção da Lia
+## ============================================================
+screen bill_screen():
+    modal True
+    fixed:
+        at custom_zoom
+        xysize (1280, 720)
+        style_prefix "custom"
+
+        add Solid("#0b0812bb")
+
+        $ total = bill_total_due()
+
+        frame:
+            align (0.5, 0.5)
+            xsize 620
+            background Solid("#1a1428f5")
+            padding (34, 26)
+
+            vbox:
+                spacing 12
+
+                text "CONTA DA SEMANA" size 13 color "#ff9ec4" xalign 0.5
+                text ("Aluguel e manutenção da Lia" if bill_days_late == 0 else "Conta atrasada") size 24 color "#ffe9f5" xalign 0.5
+
+                frame:
+                    xfill True
+                    background Solid("#120d1eb0")
+                    padding (16, 12)
+                    vbox:
+                        spacing 4
+                        fixed:
+                            xfill True
+                            ysize 22
+                            text "Aluguel do apartamento" size 16 color "#cbbddb" yalign 0.5
+                            text ("R$ " + str(BILL_RENT)) size 16 color "#e8ddf5" xalign 1.0 yalign 0.5
+                        fixed:
+                            xfill True
+                            ysize 22
+                            text "Manutenção da Lia" size 16 color "#cbbddb" yalign 0.5
+                            text ("R$ " + str(BILL_MAINTENANCE)) size 16 color "#e8ddf5" xalign 1.0 yalign 0.5
+                        if bill_days_late > 0:
+                            fixed:
+                                xfill True
+                                ysize 22
+                                text ("Multa por atraso (" + str(bill_days_late) + " dia(s))") size 16 color "#e06a8a" yalign 0.5
+                                text ("R$ " + str(BILL_LATE_FEE * bill_days_late)) size 16 color "#e06a8a" xalign 1.0 yalign 0.5
+                        fixed:
+                            xfill True
+                            ysize 26
+                            text "Total" size 18 color "#ffd166" yalign 0.5
+                            text ("R$ " + str(total)) size 18 color "#ffd166" xalign 1.0 yalign 0.5
+
+                text ("Seu dinheiro: R$ " + str(money)) size 15 color ("#5fd38d" if money >= total else "#ff9ec4") xalign 0.5
+
+                if bill_days_late == 0:
+                    text "Se não pagar hoje, cada dia de atraso soma R$ 15 de multa, +8 de estresse e corta a luz (energia máxima vai a 70). Depois de 3 dias, a internet cai e você não consegue trabalhar online." size 13 color "#9d8fb8" xalign 0.5 text_align 0.5
+                else:
+                    text ("Atraso: " + str(bill_days_late) + " dia(s). Luz cortada: energia máxima 70." + (" Internet cortada: sem trabalho online." if bill_days_late >= BILL_INTERNET_LATE_DAYS else " Em 3 dias de atraso a internet cai.")) size 13 color "#e06a8a" xalign 0.5 text_align 0.5
+
+                if money >= total:
+                    textbutton ("Pagar R$ " + str(total)) action Function(pay_bill) xalign 0.5
+                else:
+                    text ("Faltam R$ " + str(total - money) + ". Trabalhe no computador ou venda cartas na mesa.") size 14 color "#ff9ec4" xalign 0.5 text_align 0.5
+                    textbutton ("Pagar R$ " + str(total)) action Function(pay_bill) sensitive False xalign 0.5
+
+                textbutton "Deixar para depois" action Function(defer_bill) xalign 0.5 background None text_color "#9d8fb8" text_hover_color "#ffffff"
 
 
 ## ============================================================
@@ -451,6 +593,10 @@ screen computer_screen():
                     text "LiaOS" size 20 color "#8fc7ff" yalign 0.5
                     text "Energia: [energy]/[max_energy]" size 14 color "#c8b6dd" yalign 0.5
                     text "R$ [money]" size 14 color "#ffd166" yalign 0.5
+                    if bill_due:
+                        textbutton ("Pagar conta R$ " + str(bill_total_due())) action Function(open_bill) background None text_size 13 text_color "#ff9ec4" text_hover_color "#ffffff" yalign 0.5
+                    else:
+                        text ("Aluguel: dia " + str(next_bill_day)) size 12 color "#9d8fb8" yalign 0.5
                     textbutton "Sair" action Hide("computer_screen") xalign 1.0
 
                 hbox:
