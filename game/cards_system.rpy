@@ -21,10 +21,10 @@ init python:
     BINDER_PER_PAGE = 6
 
     RARITY_INFO = {
-        "Comum":    {"color": "#8899a6", "frame": "images/cards/frame_common.png"},
-        "Rara":     {"color": "#4aa3ff", "frame": "images/cards/frame_rare.png"},
-        "Épica":    {"color": "#b46aff", "frame": "images/cards/frame_epic.png"},
-        "Lendária": {"color": "#ffcc44", "frame": "images/cards/frame_legendary.png"},
+        "Comum":    {"color": "#8899a6", "ink": "#566573", "frame": "images/cards/frame_common.png"},
+        "Rara":     {"color": "#4aa3ff", "ink": "#2b6cb0", "frame": "images/cards/frame_rare.png"},
+        "Épica":    {"color": "#b46aff", "ink": "#7a3fc0", "frame": "images/cards/frame_epic.png"},
+        "Lendária": {"color": "#ffcc44", "ink": "#a87400", "frame": "images/cards/frame_legendary.png"},
     }
 
     ## --------------------------------------------------------
@@ -217,25 +217,39 @@ default slot_editing = 0
 ##  Peças reutilizáveis de carta
 ## ============================================================
 
-## Frente da carta: arte da pônei + moldura da raridade.
+## Frente da carta: moldura da raridade + janela de arte + nome e raridade.
 screen card_face(card_id, w=160, h=230, count=0):
     style_prefix "custom"
     $ c = CARD_DB[card_id]
     $ info = RARITY_INFO[c["rarity"]]
     $ col = info["color"]
+    $ ink = info["ink"]
+    $ rsize = max(8, int(h * 0.045))
+    $ nsize = max(9, int(h * 0.052))
     fixed:
         xysize (w, h)
-        add Solid("#1b1626")
-        add c["art"] fit "contain" xsize int(w * 0.82) ysize int(h * 0.58) xalign 0.5 yalign 0.43
+        ## Sombra para dar profundidade
+        add Solid("#00000066") xysize (w, h) xoffset max(2, int(w * 0.02)) yoffset max(3, int(h * 0.018))
+        ## Base escura da carta
+        add Solid("#1b1428") xysize (w, h)
+        ## Janela da arte (fundo escuro + brilho da raridade)
+        add Solid("#0f0a18") xysize (int(w * 0.78), int(h * 0.65)) xpos 0.5 xanchor 0.5 ypos 0.4625 yanchor 0.5
+        add Solid(col + "33") xysize (int(w * 0.74), int(h * 0.61)) xpos 0.5 xanchor 0.5 ypos 0.4625 yanchor 0.5
+        ## Arte da pônei
+        add c["art"] fit "contain" xysize (int(w * 0.70), int(h * 0.58)) xpos 0.5 xanchor 0.5 ypos 0.4625 yanchor 0.5
+        ## Moldura
         add info["frame"] fit "contain" xysize (w, h)
-        text c["rarity"] size max(10, int(h * 0.052)) color col xalign 0.5 yalign 0.062
-        text c["name"] size max(11, int(h * 0.058)) color "#3a2b4d" xalign 0.5 yalign 0.865 xsize int(w * 0.74) text_align 0.5
+        ## Raridade no topo
+        text c["rarity"] size rsize color ink xpos 0.5 xanchor 0.5 ypos 0.094 yanchor 0.5 xsize int(w * 0.56) text_align 0.5
+        ## Nome na base
+        text c["name"] size nsize color "#3a2b4d" xpos 0.5 xanchor 0.5 ypos 0.865 yanchor 0.5 xsize int(w * 0.72) text_align 0.5
         if count > 0:
             frame:
-                xalign 1.0 yalign 0.0 offset (-3, 3)
-                background Solid("#120f1ad9")
-                padding (5, 2)
-                text ("x" + str(count)) size 12 color "#ffd166"
+                xalign 1.0 yalign 0.0
+                offset (-2, 4)
+                background Solid("#120f1ae6")
+                padding (max(3, int(w * 0.03)), 1)
+                text ("x" + str(count)) size max(9, int(h * 0.05)) color "#ffd166"
 
 ## Verso da carta (pacote fechado).
 screen card_back(w=160, h=230):
@@ -244,14 +258,14 @@ screen card_back(w=160, h=230):
         xysize (w, h)
         add "images/cards/card_back.png" fit "contain" xysize (w, h)
 
-## Carta ainda não descoberta (silhueta escura).
-screen card_silhouette(w=160, h=230):
+## Carta ainda não descoberta (silhueta escura) ou slot vazio.
+screen card_silhouette(w=160, h=230, symbol="?"):
     style_prefix "custom"
     fixed:
         xysize (w, h)
         add Solid("#171221")
         add "images/cards/card_back.png" fit "contain" xysize (w, h) alpha 0.18
-        text "?" size 48 color "#5a4f75" align (0.5, 0.5)
+        text symbol size max(22, int(h * 0.2)) color "#5a4f75" align (0.5, 0.5)
 
 
 ## ============================================================
@@ -296,12 +310,9 @@ screen card_table_screen():
                     button:
                         action [SetVariable("slot_editing", i), Show("slot_picker_screen")]
                         if table_slots[i]:
-                            use card_face(table_slots[i], 120, 170)
+                            use card_face(table_slots[i], 140, 196)
                         else:
-                            frame:
-                                xysize (120, 170)
-                                background Solid("#1d1727")
-                                text "+" size 36 color "#3d3550" align (0.5, 0.5)
+                            use card_silhouette(140, 196, "+")
 
         ## Bancada de pacotes
         frame:
@@ -316,8 +327,6 @@ screen card_table_screen():
                     text "Bancada de Pacotes" size 18 color "#cbbddb"
                     text "Pacote de [PACK_SIZE] cartas - R$ [PACK_PRICE]" size 14 color "#9d8fb8"
                 textbutton "Comprar Pacote" action Function(buy_pack_and_show)
-                if unopened_packs > 0:
-                    textbutton ("Abrir pacote guardado (" + str(unopened_packs) + ")") action Function(open_pending_pack)
 
 
 ## ============================================================
@@ -379,18 +388,18 @@ screen binder_screen():
                     if i < len(page_ids):
                         $ cid = page_ids[i]
                         if cid in card_discovered:
-                            use card_face(cid, 150, 210, card_inventory.get(cid, 0))
+                            use card_face(cid, 160, 224, card_inventory.get(cid, 0))
                             if card_inventory.get(cid, 0) > 1:
                                 $ preco = CARD_DB[cid]["sell"]
                                 textbutton ("Vender (R$ " + str(preco) + ")") action Function(sell_card, cid) text_size 14 xalign 0.5
                             else:
                                 text "única" size 12 color "#5a4f75" xalign 0.5
                         else:
-                            use card_silhouette(150, 210)
+                            use card_silhouette(160, 224)
                             text "???" size 12 color "#5a4f75" xalign 0.5
                     else:
                         frame:
-                            xysize (150, 210)
+                            xysize (160, 224)
                             background Solid("#171221")
 
         hbox:

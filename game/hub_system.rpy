@@ -109,30 +109,6 @@ init python:
         renpy.notify("Trabalho concluído: +R$ %d." % ganho)
         renpy.restart_interaction()
 
-    def buy_pack_online():
-        if store.money < PACK_PRICE:
-            renpy.notify("Moedas insuficientes.")
-            return
-        if not advance_time(5, 0, run_event=False):
-            return
-        store.money -= PACK_PRICE
-        store.unopened_packs += 1
-        store.computer_messages.append("Você comprou um pacote de cartas na loja online.")
-        renpy.notify("Pacote comprado! Abra na Mesa de Cartas.")
-        renpy.restart_interaction()
-
-    def open_pending_pack():
-        if store.unopened_packs <= 0:
-            return
-        store.unopened_packs -= 1
-        drawn = draw_pack()
-        store.current_pack = drawn
-        store.current_pack_flipped = [False] * len(drawn)
-        for cid in drawn:
-            add_card(cid)
-        renpy.show_screen("pack_reveal_screen")
-        renpy.restart_interaction()
-
     ## --------------------------------------------------------
     ##  Eventos aleatórios
     ##    periods    -> só aparece nesses períodos
@@ -176,7 +152,7 @@ init python:
         },
         {
             "id": "cupom_cartas",
-            "text": "Cupom de desconto na loja de cartas: R$ 10 foram creditados na sua conta.",
+            "text": "Você achou um cupom de loja de cartas no bolso do casaco: R$ 10.",
             "periods": ["Tarde", "Noite"],
             "min_day": 2,
             "effects": {"money": 10},
@@ -230,7 +206,6 @@ default residents = ["Lia"]
 default affinity = {"Lia": 0}
 default computer_messages = ["Bem-vindo ao LiaOS."]
 default pending_event = None
-default unopened_packs = 0
 
 
 ## ============================================================
@@ -472,7 +447,7 @@ screen computer_screen():
                         padding (8, 4)
                         add "images/mdrg/04_icon_jogos.png" fit "contain" xysize (92, 78)
 
-                    text "Pacotes guardados: [unopened_packs]" size 14 color "#c8b6dd" yalign 0.5
+                    text "Pacotes de cartas são comprados na Mesa de Cartas do quarto." size 13 color "#8f9db5" yalign 0.5
 
                 frame:
                     xfill True
@@ -486,7 +461,6 @@ screen computer_screen():
                             hbox:
                                 spacing 12
                                 textbutton "Trabalhar (1h, -15 energia)" action Function(work_online)
-                                textbutton "Loja de Cartas (-R$ [PACK_PRICE])" action Function(buy_pack_online)
 
                             frame:
                                 xfill True
