@@ -198,6 +198,7 @@ init python:
             "text": "Seu celular vibra. Lia pergunta: 'Ainda está acordado?'",
             "periods": ["Noite", "Madrugada"],
             "resident": "Lia",
+            "sprite": "images/lia/thinking.png",
             "effects": {"affinity": {"Lia": 4}, "stress": -5},
         },
         {
@@ -205,6 +206,7 @@ init python:
             "text": "Lia aparece com uma caneca de café. 'Você precisa comer alguma coisa.'",
             "periods": ["Manhã"],
             "resident": "Lia",
+            "sprite": "images/lia/idle_happy.png",
             "effects": {"affinity": {"Lia": 2}, "energy": 10, "stress": -4},
         },
         {
@@ -337,6 +339,13 @@ screen hub_hud():
 ## Brilho rosa que pulsa ao passar o mouse sobre um ponto da arte.
 image hotspot_glow = Animation("images/ui/hotspot_glow_a.png", 0.6, "images/ui/hotspot_glow_b.png", 0.6)
 
+## Respiração leve da Lia (sprite da Sayaka 2.0).
+transform lia_float:
+    yoffset 0
+    linear 1.8 yoffset -3
+    linear 1.8 yoffset 0
+    repeat
+
 
 ## ============================================================
 ##  Quarto (Hub principal) - point and click
@@ -394,6 +403,15 @@ screen hub_screen():
             hover_background Frame("hotspot_glow", 38, 38)
             action Function(open_door_menu)
             tooltip "Porta - cozinha ou sair de casa"
+
+        ## Lia (moradora) - visual da Sayaka 2.0, clicável para conversar
+        button:
+            xpos 1000 ypos 232 xysize (270, 474)
+            background None
+            hover_background Frame("hotspot_glow", 38, 38)
+            action Function(talk_to, "Lia")
+            tooltip "Lia - conversar"
+            add "images/lia/idle_happy.png" at lia_float zoom 0.5 xalign 0.5 yalign 0.0
 
         ## Legenda do ponto sob o mouse; dica quando nada está sob o mouse
         if tip:
@@ -555,8 +573,10 @@ screen hub_event_screen():
         add Solid("#000000aa")
 
         if pending_event:
+            if pending_event.get("sprite"):
+                add pending_event["sprite"] at lia_float xpos 110 ypos 210 zoom 0.5
             frame:
-                align (0.5, 0.5)
+                align ((0.63, 0.5) if pending_event.get("sprite") else (0.5, 0.5))
                 xsize 620
                 background Solid("#241c33")
                 padding (28, 24)

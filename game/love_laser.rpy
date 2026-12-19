@@ -312,7 +312,7 @@ screen love_laser_screen():
                 text "Love Laser" size 22 color "#ff7ab8" yalign 0.5
                 text "Sinal em: [ll_time_left]s" size 20 color "#e8ddf5" yalign 0.5
                 text "Pontos: [ll_score]" size 20 color "#ffd166" yalign 0.5
-                text "Conquistados: [ll_conquered]" size 16 color "#cbbddb" yalign 0.5
+                text "Conquistadas: [ll_conquered]" size 16 color "#cbbddb" yalign 0.5
                 hbox:
                     spacing 6
                     yalign 0.5
@@ -397,7 +397,7 @@ screen love_laser_screen():
                     spacing 16
                     text "O sinal tocou!" size 28 color "#ff7ab8" xalign 0.5
                     text "Pontuação final: [ll_score]" size 22 color "#ffd166" xalign 0.5
-                    text "Meninos conquistados: [ll_conquered]" size 18 color "#e8ddf5" xalign 0.5
+                    text "Meninas conquistadas: [ll_conquered]" size 18 color "#e8ddf5" xalign 0.5
                     text "Especiais (★): [ll_special]" size 18 color "#e8ddf5" xalign 0.5
                     hbox:
                         xalign 0.5
